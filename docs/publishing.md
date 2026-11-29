@@ -192,7 +192,7 @@ comments are not kept.
 | `gen-pkgbuilds.sh DIR OUT` | writes the crownos-source PKGBUILDs |
 | `export-key.sh KEY` | writes the public key into `packaging/crownos-keyring/` |
 | `build.sh [--repo DIR] [--installer CHECKOUT]` | builds the ISO from a resolved repository |
-| `b2-publish.sh FILE...` | uploads the files to the B2 bucket behind `download.crownos.org`, then deletes all other file versions in the bucket |
+| `b2-publish.sh FILE...` | uploads the files to the B2 bucket behind `download.crownos.org`, then, once cached `/latest` links have expired (150 s), deletes all other file versions in the bucket |
 
 `build.sh` reads the resolved repository with `SigLevel = Never`: its assets were
 checked against their pinned sha256 and its database was built locally, and a
