@@ -53,6 +53,7 @@ package() {
     _package_brightness
     _package_remote_desktop
     _package_ptrace_scope
+    _package_bitwarden_extension
     _package_boot_recovery
 }
 
@@ -164,6 +165,13 @@ _package_remote_desktop() {
 # default.
 _package_ptrace_scope() {
     install -Dm644 -t "$pkgdir/usr/lib/sysctl.d" "$startdir/ptrace/90-crownos-ptrace-scope.conf"
+}
+
+# Chromium installs the Bitwarden extension through a managed policy, so a
+# fresh install's browser and desktop app link up. normal_installed lets the
+# user remove it again.
+_package_bitwarden_extension() {
+    install -Dm644 -t "$pkgdir/etc/chromium/policies/managed" "$startdir/browser/crownos-bitwarden.json"
 }
 
 # crownos-automount ships in crownos-diskmanager; it runs for every user
