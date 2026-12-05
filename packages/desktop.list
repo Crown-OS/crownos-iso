@@ -10,6 +10,7 @@ bubblewrap
 chromium
 cryptsetup
 dbus
+dmemcg-booster
 dosfstools
 e2fsprogs
 exfatprogs
