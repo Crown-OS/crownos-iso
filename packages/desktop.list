@@ -39,6 +39,7 @@ poppler
 power-profiles-daemon
 refind
 ripgrep
+rbw
 snap-pac
 snapper
 starship
@@ -53,6 +54,7 @@ vulkan-nouveau
 vulkan-radeon
 wayland
 wireplumber
+wtype
 wl-clipboard
 xdg-desktop-portal
 xdg-desktop-portal-gtk
