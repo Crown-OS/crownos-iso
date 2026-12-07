@@ -34,3 +34,5 @@ audio/aac=crownos-preview.desktop
 application/x-msdownload=wine.desktop
 application/x-msi=wine.desktop
 application/x-ms-shortcut=wine.desktop
+application/vnd.android.package-archive=crown-android-handler.desktop
+x-scheme-handler/market=crown-android-market-handler.desktop
