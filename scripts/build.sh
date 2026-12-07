@@ -13,8 +13,8 @@
 #
 # The live image installs every system and live package of the manifest and
 # the live names of packages/. The offline mirror the installer pacstraps from
-# holds the mirror names of packages/ plus the manifest's system packages,
-# with all dependencies, and the image
+# holds the mirror names of packages/ plus the manifest's system and offline
+# packages, with all dependencies, and the image
 # carries the published-shape manifest and the repository key so the installer
 # knows what to install and always adds the [crownos] repository.
 
@@ -108,6 +108,7 @@ stage_install_list() {
     {
         "$root/scripts/packages.sh" names mirror
         "$root/scripts/manifest.sh" names system
+        "$root/scripts/manifest.sh" names offline
         ((${#local_system_packages[@]} == 0)) || printf '%s\n' "${local_system_packages[@]}"
     } | sort -u >"$target/install.packages"
 }

@@ -221,15 +221,19 @@ source = "packaging/crownos-base"
 - `siblings` is copied from the release's `siblings.lock`: the sibling commits the
   package was built against. Absent means unknown; `{}` means it has none.
   `gen-pkgbuilds.sh` skips packages whose siblings are unknown.
-- `install = "system" | "live" | "installed" | "optional"` (default `system`):
+- `install = "system" | "live" | "installed" | "offline" | "optional"` (default `system`):
   `system` packages are in the live image, its offline mirror, every installed
   system and the published `packages` list; `live` only in the live image
   (`crownos-installer`); `installed` in every installed system and in `packages`
   and `online`, but not in the ISO: the installer downloads them after the base
   system, `crownos-setup` installs the ones that it could not download when the
-  network comes up, and updates install them like any other package; `optional`
-  only in the repository (`crownos-source`, and the AI runtimes that the
-  installer picks for the hardware).
+  network comes up, and updates install them like any other package; `offline`
+  in the repository and the ISO's offline mirror, but not in the live image or
+  in `packages`: the installer pacstraps them only on the machines that need
+  them, without a network (`crownos-android`, when the user turns Android apps
+  on), and updates keep them current once installed; `optional` only in the
+  repository (`crownos-source`, and the AI runtimes that the installer picks for
+  the hardware and downloads).
 - `pkgbuild = "<path>"`: the repository's own PKGBUILD that `gen-pkgbuilds.sh`
   uses instead of the generic Rust template (with every file and subdirectory
   beside it, such as `snapd.install` or `systemd/`). The PKGBUILD can build its
@@ -248,7 +252,7 @@ comments are not kept.
 
 | Script | Does |
 |---|---|
-| `manifest.sh names system\|live\|installed\|online\|optional\|all` | lists and validates |
+| `manifest.sh names system\|live\|installed\|online\|offline\|optional\|all` | lists and validates |
 | `manifest.sh resolve DIR [--icon-theme CHECKOUT] [--siblings DIR]` | downloads, verifies and builds every package into DIR, indexed unsigned; the siblings directory holds the `crownos-plugins` and `crownos-config` checkouts that `crownos-agent-skills` reads (CI checks them out under `siblings/`) |
 | `manifest.sh published CHANNEL DIR [PACKAGE...]` | prints the published manifest for DIR; each PACKAGE is an extra system package in DIR |
 | `pin.sh` | the only writer of `components.toml` |
