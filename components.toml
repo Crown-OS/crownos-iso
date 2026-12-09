@@ -4,38 +4,38 @@
 [[package]]
 name = "crownos-installer"
 repo = "Crown-OS/crownos-installer"
-tag = "v0.7.0"
-asset = "crownos-installer-0.7.0-1-x86_64.pkg.tar.zst"
-sha256 = "642f01efb47b6f692a96bacfa64cd08c831568f8531cda5d82a0e4a3e2cfa78b"
+tag = "v0.8.0"
+asset = "crownos-installer-0.8.0-1-x86_64.pkg.tar.zst"
+sha256 = "a5f7fc00ff39c6fe8a691dbf41e14d9e3a7fc75fde1caa82dc5e7e613dec1639"
 install = "live"
 
 [[package]]
 name = "crownpositor"
 repo = "Crown-OS/crownpositor"
-tag = "v0.7.1"
-asset = "crownpositor-0.7.1-1-x86_64.pkg.tar.zst"
-sha256 = "697d51e81a836977c5baa4f3d161f0ea77f415d9ad5e0b70b5dee0486de5df95"
+tag = "v0.8.0"
+asset = "crownpositor-0.8.0-1-x86_64.pkg.tar.zst"
+sha256 = "90743e065a9f5ccddc7ad7c2896c57e2dd180c5b15d314f07c1bfd66ef7b8162"
 
 [[package]]
 name = "crownbar"
 repo = "Crown-OS/crownbar"
-tag = "v0.6.0"
-asset = "crownbar-0.6.0-1-x86_64.pkg.tar.zst"
-sha256 = "7bca4f06a986315ddc9ac814598a2506b34e80388198b56e07f8b2ecc5e95a72"
+tag = "v0.7.0"
+asset = "crownbar-0.7.0-1-x86_64.pkg.tar.zst"
+sha256 = "96edc4454f77fb0a1ab9b8bf3eb6a1342587050a62f25f4be6b0e332d3282c3d"
 
 [[package]]
 name = "crowndock"
 repo = "Crown-OS/crowndock"
-tag = "v0.5.0"
-asset = "crowndock-0.5.0-1-x86_64.pkg.tar.zst"
-sha256 = "701b7098cca57929c583ac6356ee24d66f93fbcf533194f5b3a075acc9035267"
+tag = "v0.6.0"
+asset = "crowndock-0.6.0-1-x86_64.pkg.tar.zst"
+sha256 = "f69b547739a0079457ce59ec135864676e2b8d7ab93c7131c023e8a86e26ee47"
 
 [[package]]
 name = "crownotify"
 repo = "Crown-OS/crownotify"
-tag = "v0.3.1"
-asset = "crownotify-0.3.1-1-x86_64.pkg.tar.zst"
-sha256 = "bae4788beba9b6e68116f47d065d32acc938141ddc8d10b7bbc93445e13f61d0"
+tag = "v0.4.0"
+asset = "crownotify-0.4.0-1-x86_64.pkg.tar.zst"
+sha256 = "2c802b9a926e578aaef3d14bce30b93904127dfaae2d32c6a73be259126a1e6e"
 
 [[package]]
 name = "crownpaper"
@@ -47,9 +47,9 @@ sha256 = "56b1634ef291e2517fc7d1b3a23c2e85cc02dd663f118df7d29b15b348ee8c2b"
 [[package]]
 name = "crownos-settings"
 repo = "Crown-OS/crownos-settings"
-tag = "v0.7.0"
-asset = "crownos-settings-0.7.0-1-x86_64.pkg.tar.zst"
-sha256 = "708be9e7efcef0725fd036a58e57756e9f0a59a3235cfe05550aea56a5c43324"
+tag = "v0.8.0"
+asset = "crownos-settings-0.8.0-1-x86_64.pkg.tar.zst"
+sha256 = "8109c85cff10b79a22684da5bdc958c6513c8ea6ad8e790e53d0f1dc87be87c5"
 
 [[package]]
 name = "crownos-clipboard"
@@ -61,97 +61,97 @@ sha256 = "5d34eca819ff5b7fcd89a32aae0c355dbb616ab8e2b409150e75091d51ec0902"
 [[package]]
 name = "crowndictator"
 repo = "Crown-OS/crowndictator"
-tag = "v0.3.1"
-asset = "crowndictator-0.3.1-1-x86_64.pkg.tar.zst"
-sha256 = "3467afd5e6475c461d09dc0cbcdc9cb00e493abf5033127328065f65e8b63ad8"
+tag = "v0.3.2"
+asset = "crowndictator-0.3.2-1-x86_64.pkg.tar.zst"
+sha256 = "a0d2c0cc503b3a35a02baa82a0046a7311e9329293dcd98eae898cfb85a2dc29"
 install = "optional"
 pkgbuild = "packaging/PKGBUILD"
 
 [[package]]
 name = "crownlink-linux"
 repo = "Crown-OS/crownlink-linux"
-tag = "v0.3.0"
-asset = "crownlink-linux-0.3.0-1-x86_64.pkg.tar.zst"
-sha256 = "c1a7c12fe1d2a550ad21ddd72094484e494de90628a93171ee42e79a46676f26"
+tag = "v0.3.1"
+asset = "crownlink-linux-0.3.1-1-x86_64.pkg.tar.zst"
+sha256 = "7c076cedcad041e9da6a0c56bb6227717e26ec7ea7d0400ee9e9ba176741efd8"
 
 [[package]]
 name = "crownlauncher"
 repo = "Crown-OS/crownlauncher"
-tag = "v0.5.1"
-asset = "crownlauncher-0.5.1-1-x86_64.pkg.tar.zst"
-sha256 = "5675988430a0211ed508257a3c2814f47edeafb24a24941fe6638eaf0f42a27a"
+tag = "v0.6.0"
+asset = "crownlauncher-0.6.0-1-x86_64.pkg.tar.zst"
+sha256 = "f2bd8067cd806b98681aabeb10c137b1f24140ea61166a90b1bec0f0a2a87ab0"
 
 [[package]]
 name = "crownos-screencapture"
 repo = "Crown-OS/crownos-screencapture"
-tag = "v0.3.2"
-asset = "crownos-screencapture-0.3.2-1-x86_64.pkg.tar.zst"
-sha256 = "25f06f98561cc5ee18c6e04abf1c3c70fdc92ecba2d492a06b2543c2e377faf1"
+tag = "v0.4.0"
+asset = "crownos-screencapture-0.4.0-1-x86_64.pkg.tar.zst"
+sha256 = "98b6eb367283f770a7d53a2c1f10a787529274be01bf28f0444bae76d3bd34c5"
 
 [[package]]
 name = "crownos-appstore"
 repo = "Crown-OS/crownos-appstore"
-tag = "v0.1.7"
-asset = "crownos-appstore-0.1.7-1-x86_64.pkg.tar.zst"
-sha256 = "64bf8f63240bbb5c8093aade5f6f01af03cfc72619d30536aa5f054f854e863f"
+tag = "v0.2.0"
+asset = "crownos-appstore-0.2.0-1-x86_64.pkg.tar.zst"
+sha256 = "be2afe1c73e9db7e2918a05a6ffe60377be947be15ccaee95bae51c342a28a13"
 
 [[package]]
 name = "snapd"
 repo = "Crown-OS/crownos-appstore"
-tag = "v0.1.7"
+tag = "v0.2.0"
 asset = "snapd-2.78-1-x86_64.pkg.tar.zst"
-sha256 = "4c6417b1586b3a8f719e86ecdfbb2e7f5dfcb8daa4919727be0c50d174e8b4f9"
+sha256 = "7466516471815cb03befbb57e842a57941d30e5716429d509603262d3968f32b"
 pkgbuild = "packaging/snapd/PKGBUILD"
 
 [[package]]
 name = "crownos-polkit-agent"
 repo = "Crown-OS/crownos-polkit-agent"
-tag = "v0.1.4"
-asset = "crownos-polkit-agent-0.1.4-1-x86_64.pkg.tar.zst"
-sha256 = "1260ba63cddb5ff96fabdad65ce3bcb315bfaedd5881bc2ebf34f670945ab1a7"
+tag = "v0.1.5"
+asset = "crownos-polkit-agent-0.1.5-1-x86_64.pkg.tar.zst"
+sha256 = "deaaf179476479e76a705abc2fab33c8058798788208066366baa5c6ba1041e6"
 
 [[package]]
 name = "crownos-diskmanager"
 repo = "Crown-OS/crownos-diskmanager"
-tag = "v0.3.2"
-asset = "crownos-diskmanager-0.3.2-1-x86_64.pkg.tar.zst"
-sha256 = "c00c7a90f6946cb0d0693d49b628b7d05746de09842fa715d80d0615402d3228"
+tag = "v0.3.3"
+asset = "crownos-diskmanager-0.3.3-1-x86_64.pkg.tar.zst"
+sha256 = "33cab639fbcdfc97d3e676e3c0e4142b5a6cd503f46a47190799e5ba4bdc8fa0"
 
 [[package]]
 name = "crownos-files"
 repo = "Crown-OS/crownos-files"
-tag = "v0.2.4"
-asset = "crownos-files-0.2.4-1-x86_64.pkg.tar.zst"
-sha256 = "648764ed4c8731311c6e73a332fe13789106d1b929eaccf516fdd20f39426573"
+tag = "v0.3.0"
+asset = "crownos-files-0.3.0-1-x86_64.pkg.tar.zst"
+sha256 = "6b4e0d5698f71821d0dd08aef757a690ffd9714aebcf3528de3f6f7b4d30d332"
 pkgbuild = "packaging/PKGBUILD"
 
 [[package]]
 name = "crownos-preview"
 repo = "Crown-OS/crownos-preview"
-tag = "v0.2.3"
-asset = "crownos-preview-0.2.3-1-x86_64.pkg.tar.zst"
-sha256 = "b292dac194b972db80eecd073fd66ef115db17235c97c5483ec21e5293471f90"
+tag = "v0.2.4"
+asset = "crownos-preview-0.2.4-1-x86_64.pkg.tar.zst"
+sha256 = "0be5b895ba6ebcbf530c1b14de3399a55a86ed297af2aeffee972d75aa57d797"
 
 [[package]]
 name = "crownos-process-monitor"
 repo = "Crown-OS/crownos-process-monitor"
-tag = "v0.1.4"
-asset = "crownos-process-monitor-0.1.4-1-x86_64.pkg.tar.zst"
-sha256 = "cb13fa77ec3e3e1c4f47a30e81168ac2727f06647db8fd7b0bc858fcd1765b81"
+tag = "v0.2.0"
+asset = "crownos-process-monitor-0.2.0-1-x86_64.pkg.tar.zst"
+sha256 = "3da9d1d42191f09ef1b31f79b73cb9af096119917c79fa85b45d3c39474c1557"
 
 [[package]]
 name = "crownos-camera"
 repo = "Crown-OS/crownos-camera"
-tag = "v0.2.3"
-asset = "crownos-camera-0.2.3-1-x86_64.pkg.tar.zst"
-sha256 = "1739fe9bbfd3608b1b57bf828d0b9a73dccc36b9e5cd996e95937f6e41ad8d5a"
+tag = "v0.2.4"
+asset = "crownos-camera-0.2.4-1-x86_64.pkg.tar.zst"
+sha256 = "54815d06ee1dc7ad5db1069f28e61a60cadd693482b932c114349c1242f5023b"
 
 [[package]]
 name = "crownos-sound-recorder"
 repo = "Crown-OS/crownos-sound-recorder"
-tag = "v0.1.5"
-asset = "crownos-sound-recorder-0.1.5-1-x86_64.pkg.tar.zst"
-sha256 = "693e23d7361cc681c68e94ab7b964ae1b42834b8dff43c836efc8f3a2fba597e"
+tag = "v0.1.6"
+asset = "crownos-sound-recorder-0.1.6-1-x86_64.pkg.tar.zst"
+sha256 = "526f77b5e790f26ced613571d835d46aa43f01049181316687363099d0bc1006"
 pkgbuild = "packaging/PKGBUILD"
 
 [[package]]
@@ -201,16 +201,16 @@ install = "optional"
 [[package]]
 name = "crownos-update"
 repo = "Crown-OS/crownos-update"
-tag = "v0.3.0"
-asset = "crownos-update-0.3.0-1-x86_64.pkg.tar.zst"
-sha256 = "f6449608739ac1d4db72483ef1f7374e468991b990b5615d15e6baceed2e3a9d"
+tag = "v0.3.1"
+asset = "crownos-update-0.3.1-1-x86_64.pkg.tar.zst"
+sha256 = "10e50ffd32d161739d94674efb9899658c21c9fa7ec16c2ad0083f7caa85a97a"
 
 [[package]]
 name = "crownos-setup"
 repo = "Crown-OS/crownos-installer"
-tag = "v0.7.0"
-asset = "crownos-setup-0.7.0-1-x86_64.pkg.tar.zst"
-sha256 = "42d141d081b5dda4f2afbcc37eb991496f742d32b86607a010c9b64e39007227"
+tag = "v0.8.0"
+asset = "crownos-setup-0.8.0-1-x86_64.pkg.tar.zst"
+sha256 = "6dfcf4b28e4af6cd9650bc6585418c7d71db0d11f9f7033c966a8070a84e7bc6"
 
 [[package]]
 name = "crownos-remote-desktop"
@@ -222,11 +222,11 @@ sha256 = "487b90eebd77cae64b2be08a2aa7dbf8b44b7a0454f07fbe67da9552b07a4781"
 [[package]]
 name = "crownos-plugins"
 repo = "Crown-OS/crownos-plugins"
-tag = "v0.1.0"
-asset = "crownos-plugins-0.1.0-1-x86_64.pkg.tar.zst"
-sha256 = "c45ddcbd8004a05003a0286ac65f064783595ca04e1e96f226522bc559139952"
+tag = "v0.1.1"
+asset = "crownos-plugins-0.1.1-1-x86_64.pkg.tar.zst"
+sha256 = "5197977ef819c60192927503379409b0afefbc2547cd8a33e77661099689f594"
 pkgbuild = "packaging/PKGBUILD"
-siblings = { crownos-config = "ba61ce7dc847d6c10378fb248b378041f09f0813", crownos-ipc = "7f43f922dc5b9eeb7f423ba148927814b20af21e", crownos-protocols = "c62c85e1dece98d09a0a7ac8ffcc8c8bef43ae87", crownos-voice = "223eb9a2c3a484b512fc2a0636e5b4ec496d3b28", crownpositor = "022f7f118c5d4c6e673bfb2aa93a533d12c267d7", crownui = "92a9f615001b3fed5268df3fcf2226c682cc86b1", vendor = "f576bb612ae5f96862fe0125569a9c6ee8439f2d" }
+siblings = { crownos-config = "2719e048b5ae98c3c02a3887adc86cf7fcb586e4", crownos-ipc = "7f43f922dc5b9eeb7f423ba148927814b20af21e", crownos-protocols = "2c3d6158263c0677d709d36f5208d747924312a9", crownos-voice = "223eb9a2c3a484b512fc2a0636e5b4ec496d3b28", crownpositor = "e0f9d21763010519dfe48064ad78c9da58b5c9e5", crownui = "a6ac4289e14f40e6e5fa999ecfaea15fcb381b58", vendor = "f576bb612ae5f96862fe0125569a9c6ee8439f2d" }
 
 [[package]]
 name = "crownos-voice"
@@ -249,71 +249,81 @@ pkgbuild = "packaging/PKGBUILD"
 [[package]]
 name = "crownos-home"
 repo = "Crown-OS/crownos-home"
-tag = "v0.2.0"
-asset = "crownos-home-0.2.0-1-x86_64.pkg.tar.zst"
-sha256 = "80a4313825b627cb929c7f90256b9019940af9bb73d1650509c27e8b63d90a45"
+tag = "v0.2.1"
+asset = "crownos-home-0.2.1-1-x86_64.pkg.tar.zst"
+sha256 = "b85c344f8c743224f908478c27ebb464a3632a85d7c1bf258742a444b61bf7cc"
 
 [[package]]
 name = "crownpad"
 repo = "Crown-OS/crownpad"
-tag = "v0.1.0"
-asset = "crownpad-0.1.0-1-x86_64.pkg.tar.zst"
-sha256 = "96cb8239dced0012f3019801296c7b78acd5b474a9afde9e3fc523b0ea6b326b"
+tag = "v0.1.1"
+asset = "crownpad-0.1.1-1-x86_64.pkg.tar.zst"
+sha256 = "fc78393cccbf83387566559403a58e35a1dae77b0f6e6ae31638aaa71f2cd2ff"
 
 [[package]]
 name = "crowndictator-cuda"
 repo = "Crown-OS/crowndictator"
-tag = "v0.3.1"
-asset = "crowndictator-cuda-0.3.1-1-x86_64.pkg.tar.zst"
-sha256 = "dce5cb259df9fa1e174167d429a48407ab22d4cee3974114f6326d9ef497c4f5"
+tag = "v0.3.2"
+asset = "crowndictator-cuda-0.3.2-1-x86_64.pkg.tar.zst"
+sha256 = "4a1029fec1251a30dd433b9a665340c17eba23b2059d383ce508de63bfacd83d"
 install = "optional"
 pkgbuild = "packaging/PKGBUILD"
 
 [[package]]
 name = "xdg-desktop-portal-crownos"
 repo = "Crown-OS/xdg-desktop-portal-crownos"
-tag = "v0.1.0"
-asset = "xdg-desktop-portal-crownos-0.1.0-1-x86_64.pkg.tar.zst"
-sha256 = "d5fb07d34bebb82bfc890d9e02f55c7eae5fcfb053525302b0d2233ce92a8a21"
+tag = "v0.1.1"
+asset = "xdg-desktop-portal-crownos-0.1.1-1-x86_64.pkg.tar.zst"
+sha256 = "e9850c1e84f67f7d5c02bff95677620b29b8813f5670c3702a84e56e27039416"
 pkgbuild = "packaging/PKGBUILD"
-siblings = { crownos-config = "ba61ce7dc847d6c10378fb248b378041f09f0813", crownos-ipc = "7f43f922dc5b9eeb7f423ba148927814b20af21e", crownos-protocols = "c62c85e1dece98d09a0a7ac8ffcc8c8bef43ae87", crownos-voice = "223eb9a2c3a484b512fc2a0636e5b4ec496d3b28", crownui = "92a9f615001b3fed5268df3fcf2226c682cc86b1", vendor = "f576bb612ae5f96862fe0125569a9c6ee8439f2d" }
+siblings = { crownos-config = "2719e048b5ae98c3c02a3887adc86cf7fcb586e4", crownos-ipc = "7f43f922dc5b9eeb7f423ba148927814b20af21e", crownos-protocols = "2c3d6158263c0677d709d36f5208d747924312a9", crownos-voice = "223eb9a2c3a484b512fc2a0636e5b4ec496d3b28", crownui = "a6ac4289e14f40e6e5fa999ecfaea15fcb381b58", vendor = "f576bb612ae5f96862fe0125569a9c6ee8439f2d" }
 
 [[package]]
 name = "crownos-secrets-manager"
 repo = "Crown-OS/crownos-secrets-manager"
-tag = "v0.1.0"
-asset = "crownos-secrets-manager-0.1.0-1-x86_64.pkg.tar.zst"
-sha256 = "44cb78c8943f4db2ffefd3cd5b351bb943c0861c6a3617f9a02d5e7a80021d04"
+tag = "v0.1.1"
+asset = "crownos-secrets-manager-0.1.1-1-x86_64.pkg.tar.zst"
+sha256 = "b0d6422d2af351c2e03f12cc5a366d89c862286c2c1ebf86c9f747d8e5926eda"
 install = "optional"
 pkgbuild = "packaging/PKGBUILD"
-siblings = { crownos-config = "ba61ce7dc847d6c10378fb248b378041f09f0813", crownos-ipc = "7f43f922dc5b9eeb7f423ba148927814b20af21e", crownos-protocols = "c62c85e1dece98d09a0a7ac8ffcc8c8bef43ae87", vendor = "f576bb612ae5f96862fe0125569a9c6ee8439f2d" }
+siblings = { crownos-config = "2719e048b5ae98c3c02a3887adc86cf7fcb586e4", crownos-ipc = "7f43f922dc5b9eeb7f423ba148927814b20af21e", crownos-protocols = "2c3d6158263c0677d709d36f5208d747924312a9", vendor = "f576bb612ae5f96862fe0125569a9c6ee8439f2d" }
 
 [[package]]
 name = "crownos-computer-use"
 repo = "Crown-OS/crownos-computer-use"
-tag = "v0.1.0"
-asset = "crownos-computer-use-0.1.0-1-x86_64.pkg.tar.zst"
-sha256 = "8c9ee58dea1e3f63278931ef4c791f4c4d9fbb60269488fdff9f782842282287"
+tag = "v0.2.0"
+asset = "crownos-computer-use-0.2.0-1-x86_64.pkg.tar.zst"
+sha256 = "f2f2ab7df0b74c3700c304f2bb5b83e94dec72565d7312554e4203fa6e8c2f2d"
 install = "optional"
 pkgbuild = "packaging/PKGBUILD"
-siblings = { crownos-config = "ba61ce7dc847d6c10378fb248b378041f09f0813", crownos-ipc = "7f43f922dc5b9eeb7f423ba148927814b20af21e", crownos-protocols = "c62c85e1dece98d09a0a7ac8ffcc8c8bef43ae87", crownos-secrets-manager = "0e696feaf57993cd2c1e481081fb9df0a2f1ac19", crownos-voice = "223eb9a2c3a484b512fc2a0636e5b4ec496d3b28", crownui = "92a9f615001b3fed5268df3fcf2226c682cc86b1", vendor = "f576bb612ae5f96862fe0125569a9c6ee8439f2d" }
+siblings = { crownos-config = "2719e048b5ae98c3c02a3887adc86cf7fcb586e4", crownos-ipc = "7f43f922dc5b9eeb7f423ba148927814b20af21e", crownos-protocols = "2c3d6158263c0677d709d36f5208d747924312a9", crownos-secrets-manager = "bd87e9d99e13e8f26923493d1eb170082fdff5dd", crownos-voice = "223eb9a2c3a484b512fc2a0636e5b4ec496d3b28", crownui = "a6ac4289e14f40e6e5fa999ecfaea15fcb381b58", vendor = "f576bb612ae5f96862fe0125569a9c6ee8439f2d" }
 
 [[package]]
 name = "crownos-visual-context-engine"
 repo = "Crown-OS/crownos-visual-context-engine"
-tag = "v0.1.0"
-asset = "crownos-visual-context-engine-0.1.0-1-x86_64.pkg.tar.zst"
-sha256 = "de809a491f9bb054b707274a3e0c8e00a467e560c462c3ef56e5e1aca216ae0f"
+tag = "v0.1.1"
+asset = "crownos-visual-context-engine-0.1.1-1-x86_64.pkg.tar.zst"
+sha256 = "e8b134b7a1062979f01784df8d244c9e5313d1709a56d99249a61952376e1eb8"
 install = "optional"
 pkgbuild = "packaging/PKGBUILD"
-siblings = { crownos-config = "ba61ce7dc847d6c10378fb248b378041f09f0813", crownos-ipc = "7f43f922dc5b9eeb7f423ba148927814b20af21e", crownos-protocols = "c62c85e1dece98d09a0a7ac8ffcc8c8bef43ae87", crownos-secrets-manager = "0e696feaf57993cd2c1e481081fb9df0a2f1ac19", vendor = "f576bb612ae5f96862fe0125569a9c6ee8439f2d" }
+siblings = { crownos-config = "2719e048b5ae98c3c02a3887adc86cf7fcb586e4", crownos-ipc = "7f43f922dc5b9eeb7f423ba148927814b20af21e", crownos-protocols = "2c3d6158263c0677d709d36f5208d747924312a9", crownos-secrets-manager = "bd87e9d99e13e8f26923493d1eb170082fdff5dd", vendor = "f576bb612ae5f96862fe0125569a9c6ee8439f2d" }
 
 [[package]]
 name = "suja"
 repo = "Crown-OS/suja"
-tag = "v0.1.0"
-asset = "suja-0.1.0-1-x86_64.pkg.tar.zst"
-sha256 = "7f808aa26cd32c0492f4fd663d3cf5d940e4ed72fc61afaf36b23fdfb681b459"
+tag = "v0.2.0"
+asset = "suja-0.2.0-1-x86_64.pkg.tar.zst"
+sha256 = "8cfcfce581f2b195de987b426331665cb885681be86261c35890c9e536364805"
 install = "optional"
 pkgbuild = "packaging/PKGBUILD"
-siblings = { crowndictator = "ea6e5152e92f1161976aa43fadfd0e21ced9973e", crownos-clipboard = "7b81845a7ebd2cd49dcd8c7fdc90cbf9865a7ef4", crownos-config = "ba61ce7dc847d6c10378fb248b378041f09f0813", crownos-ipc = "7f43f922dc5b9eeb7f423ba148927814b20af21e", crownos-protocols = "c62c85e1dece98d09a0a7ac8ffcc8c8bef43ae87", crownos-secrets-manager = "0e696feaf57993cd2c1e481081fb9df0a2f1ac19", crownos-visual-context-engine = "37b82ccd225da2001c7bbc9a27e4e01c21da7146", crownos-voice = "223eb9a2c3a484b512fc2a0636e5b4ec496d3b28", crownui = "ae526ec528efd2036c24ef5d284c6a46bd5ace6f", vendor = "f576bb612ae5f96862fe0125569a9c6ee8439f2d" }
+siblings = { crowndictator = "627cb186eb38cc3757b985339a2fdda3af98a904", crownos-clipboard = "7b81845a7ebd2cd49dcd8c7fdc90cbf9865a7ef4", crownos-computer-use = "71b4ba589a54c9e7ca900462e9b1680d185a9d7c", crownos-config = "2719e048b5ae98c3c02a3887adc86cf7fcb586e4", crownos-ipc = "7f43f922dc5b9eeb7f423ba148927814b20af21e", crownos-protocols = "2c3d6158263c0677d709d36f5208d747924312a9", crownos-secrets-manager = "bd87e9d99e13e8f26923493d1eb170082fdff5dd", crownos-visual-context-engine = "76d1ecdf6059d07281a726616779d4b2bc6cb122", crownos-voice = "223eb9a2c3a484b512fc2a0636e5b4ec496d3b28", crownui = "a6ac4289e14f40e6e5fa999ecfaea15fcb381b58", vendor = "f576bb612ae5f96862fe0125569a9c6ee8439f2d" }
+
+[[package]]
+name = "crownos-inference"
+repo = "Crown-OS/crownos-inference"
+tag = "v0.1.0"
+asset = "crownos-inference-0.1.0-1-x86_64.pkg.tar.zst"
+sha256 = "36676db726b49ebbbf9ccc1f463bd70f611fd136574906404dcccc0b08228c2f"
+install = "optional"
+pkgbuild = "packaging/PKGBUILD"
+siblings = { crownos-config = "2719e048b5ae98c3c02a3887adc86cf7fcb586e4", vendor = "f576bb612ae5f96862fe0125569a9c6ee8439f2d" }
