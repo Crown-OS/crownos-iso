@@ -1,0 +1,47 @@
+name: Notify CrownOS Imager
+
+on:
+  release:
+    types: [published, released, edited]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: notify-imager-${{ github.event.release.tag_name || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  notify:
+    if: github.event_name != 'release' || (startsWith(github.event.release.tag_name, 'v') && !github.event.release.draft)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping CrownOS Imager release webhook
+        env:
+          WEBHOOK_TOKEN: ${{ secrets.IMAGER_WEBHOOK_TOKEN }}
+          TAG: ${{ github.event.release.tag_name || '' }}
+          RELEASE_NAME: ${{ github.event.release.name || '' }}
+          RELEASE_URL: ${{ github.event.release.html_url || '' }}
+          IS_PRERELEASE: ${{ github.event.release.prerelease == true }}
+        run: |
+          payload=$(jq -n \
+            --arg tag "$TAG" \
+            --arg name "$RELEASE_NAME" \
+            --arg releaseUrl "$RELEASE_URL" \
+            --arg repository "$GITHUB_REPOSITORY" \
+            --argjson prerelease "$IS_PRERELEASE" \
+            '{tag: $tag, name: $name, releaseUrl: $releaseUrl, repository: $repository, prerelease: $prerelease}')
+          auth_header=()
+          if [ -n "$WEBHOOK_TOKEN" ]; then
+            auth_header=(-H "Authorization: Bearer $WEBHOOK_TOKEN")
+          fi
+          curl --fail --silent --show-error --retry 3 --retry-delay 5 \
+            -X POST "https://crownos-imager-api.sixthminds.com/api/webhook/release" \
+            "${auth_header[@]}" \
+            -H "Content-Type: application/json" \
+            -d "$payload"
