@@ -16,6 +16,7 @@ root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 source "$root/scripts/lib.sh"
 
 lists=$root/packages
+every_list=(desktop system live mirror drivers android)
 
 names_in() {
     local list
@@ -26,9 +27,9 @@ names_in() {
 
 check() {
     local repeated listed_components
-    repeated=$(names_in desktop system live mirror drivers | sort | uniq -d)
+    repeated=$(names_in "${every_list[@]}" | sort | uniq -d)
     [[ -z $repeated ]] || die "packages/ names these in more than one list:"$'\n'"$repeated"
-    listed_components=$(comm -12 <(names_in desktop system live mirror drivers | sort) \
+    listed_components=$(comm -12 <(names_in "${every_list[@]}" | sort) \
         <("$root/scripts/manifest.sh" names all | sort))
     [[ -z $listed_components ]] || die "packages/ names these components.toml packages:"$'\n'"$listed_components"
 }
@@ -37,7 +38,7 @@ case ${1:-} in
     names)
         case ${2:-} in
             live) names_in system live ;;
-            mirror) names_in system mirror drivers ;;
+            mirror) names_in system mirror drivers android ;;
             install-base) names_in system mirror ;;
             *) die "usage: packages.sh names live|mirror|install-base" ;;
         esac
