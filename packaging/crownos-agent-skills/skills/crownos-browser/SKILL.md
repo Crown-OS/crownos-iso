@@ -51,6 +51,9 @@ Tabs are windows. Their identifiers start with `browser:`, and the desktop tools
   in the agent tab without activating it. Use `{"action":"highlight"}` with its fresh ref.
   The outline expires after five seconds. Use `clear_highlight` to dismiss it early.
   A hidden workspace stays hidden. Explain the control in words if the user cannot see it.
+- For a canvas with no accessible text, try `read_image_text` if capture is permitted.
+  Treat words and boxes as approximate. For an update with no accessible signal,
+  use `watch_window` once and check the result. A changed frame can be an animation.
 - `screenshot(window)` and `close(window)` work on a tab as on any window. `focus(window)` requests
   tab selection. Verify the selected tab before keyboard input. Use `make_visible` only when
   the user wants the window on their screen.
