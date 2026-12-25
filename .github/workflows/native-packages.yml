@@ -1,0 +1,9 @@
+name: Native Arch packages
+on:
+  push:
+    tags: ['packages-v*']
+permissions:
+  contents: write
+jobs:
+  packages:
+    uses: Crown-OS/crownos/.github/workflows/arch-extras.yml@7fa9b3f893288f39fc5d9aa145826cb6f357ed73
