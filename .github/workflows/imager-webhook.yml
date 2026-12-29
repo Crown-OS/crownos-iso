@@ -41,9 +41,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           payload=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName,name,url,isPrerelease,isDraft -- "$TAG" |
-            jq -ce --arg repository "$GITHUB_REPOSITORY" '
-              select((.isDraft | not) and (.tagName | startswith("v"))) |
-              {tag: .tagName, name, releaseUrl: .url, $repository, prerelease: .isPrerelease}')
+            jq -cer --arg repository "$GITHUB_REPOSITORY" '
+              if .isDraft or (.tagName | startswith("v") | not) then ""
+              else {tag: .tagName, name, releaseUrl: .url, $repository, prerelease: .isPrerelease}
+              end')
+          if [ -z "$payload" ]; then
+            exit 0
+          fi
           auth_header=()
           if [ -n "$WEBHOOK_TOKEN" ]; then
             auth_header=(-H "Authorization: Bearer $WEBHOOK_TOKEN")
