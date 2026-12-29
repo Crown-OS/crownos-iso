@@ -37,7 +37,7 @@ def scalar(value):
 
 
 def bare_key(key):
-    if key and all(char.isalnum() or char in "-_" for char in key):
+    if key and key.isascii() and all(char.isalnum() or char in "-_" for char in key):
         return key
     return json.dumps(key)
 
