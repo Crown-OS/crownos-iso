@@ -7,16 +7,28 @@ set -eu
 unit=crownos-windows-apps.service
 wine='wine wine-mono wine-gecko winetricks'
 runtime='gnutls libpulse gst-plugins-base gst-plugins-good sdl2-compat'
+# The errors of the last failed install, for Settings. Removed when an
+# install succeeds and when the support is turned on or off.
+failure=/run/crownos-windows-apps/failure
 
 case "${1-}" in
 install)
-    exec pacman -Syu --needed --noconfirm $wine $runtime
+    mkdir -p "${failure%/*}"
+    if pacman -Syu --needed --noconfirm $wine $runtime 2>"$failure.new"; then
+        rm -f "$failure" "$failure.new"
+    else
+        cat "$failure.new" >&2
+        mv "$failure.new" "$failure"
+        exit 1
+    fi
     ;;
 on)
+    rm -f "$failure"
     exec systemctl enable --now --no-block "$unit"
     ;;
 off)
     systemctl disable --now "$unit"
+    rm -f "$failure"
     installed=$(pacman -Qq $wine 2>/dev/null) || true
     [ -z "$installed" ] || exec pacman -Rns --noconfirm $installed
     ;;

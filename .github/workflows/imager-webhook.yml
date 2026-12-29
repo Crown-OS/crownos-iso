@@ -3,7 +3,20 @@ name: Notify CrownOS Imager
 on:
   release:
     types: [published, released, edited]
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+    secrets:
+      IMAGER_WEBHOOK_TOKEN:
+        required: false
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to notify
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -13,7 +26,7 @@ defaults:
     shell: bash
 
 concurrency:
-  group: notify-imager-${{ github.event.release.tag_name || github.ref_name }}
+  group: notify-imager-${{ github.event.release.tag_name || inputs.tag }}
   cancel-in-progress: true
 
 jobs:
@@ -24,18 +37,13 @@ jobs:
       - name: Ping CrownOS Imager release webhook
         env:
           WEBHOOK_TOKEN: ${{ secrets.IMAGER_WEBHOOK_TOKEN }}
-          TAG: ${{ github.event.release.tag_name || '' }}
-          RELEASE_NAME: ${{ github.event.release.name || '' }}
-          RELEASE_URL: ${{ github.event.release.html_url || '' }}
-          IS_PRERELEASE: ${{ github.event.release.prerelease == true }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          payload=$(jq -n \
-            --arg tag "$TAG" \
-            --arg name "$RELEASE_NAME" \
-            --arg releaseUrl "$RELEASE_URL" \
-            --arg repository "$GITHUB_REPOSITORY" \
-            --argjson prerelease "$IS_PRERELEASE" \
-            '{tag: $tag, name: $name, releaseUrl: $releaseUrl, repository: $repository, prerelease: $prerelease}')
+          payload=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName,name,url,isPrerelease,isDraft -- "$TAG" |
+            jq -ce --arg repository "$GITHUB_REPOSITORY" '
+              select((.isDraft | not) and (.tagName | startswith("v"))) |
+              {tag: .tagName, name, releaseUrl: .url, $repository, prerelease: .isPrerelease}')
           auth_header=()
           if [ -n "$WEBHOOK_TOKEN" ]; then
             auth_header=(-H "Authorization: Bearer $WEBHOOK_TOKEN")

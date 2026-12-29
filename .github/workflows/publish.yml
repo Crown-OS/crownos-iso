@@ -38,6 +38,8 @@ defaults:
 
 jobs:
   publish:
+    outputs:
+      published_tag: ${{ steps.release.outputs.tag }}
     runs-on: ubuntu-latest
     concurrency:
       group: crownos-b2-publish
@@ -103,6 +105,7 @@ jobs:
           echo "ISO_URL=https://download.crownos.org/$iso" >> "$GITHUB_ENV"
           echo "MIRROR_URL=https://downloads.sourceforge.net/project/$SOURCEFORGE_PROJECT/$TAG/$iso" >> "$GITHUB_ENV"
       - name: Publish release
+        id: release
         env:
           GH_TOKEN: ${{ github.token }}
         working-directory: out
@@ -114,6 +117,7 @@ jobs:
           head -c 120000 -- "$RUNNER_TEMP/notes.md" >> "$RUNNER_TEMP/body.md"
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
             --notes-file "$RUNNER_TEMP/body.md" -- *.sig *.sha256 SHA256SUMS
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
       - name: Upload to SourceForge
         env:
           SSH_KEY: ${{ secrets.CROWNOS_SOURCEFORGE_SSH_KEY }}
@@ -156,5 +160,11 @@ jobs:
           echo "::error::SourceForge did not make $ISO the default download; set it under Files on $project_url."
           exit 1
 
-  # Publishes the exact repository the tested ISO was built from; it runs beside
-  # publish so a SourceForge failure never holds the packages back.
+  notify-imager:
+    needs: publish
+    if: ${{ !cancelled() && startsWith(needs.publish.outputs.published_tag, 'v') }}
+    uses: ./.github/workflows/imager-webhook.yml
+    with:
+      tag: ${{ needs.publish.outputs.published_tag }}
+    secrets:
+      IMAGER_WEBHOOK_TOKEN: ${{ secrets.IMAGER_WEBHOOK_TOKEN }}

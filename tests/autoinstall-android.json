@@ -1,0 +1,9 @@
+{
+  "username": "crown",
+  "password": "crownos",
+  "hostname": "crownos-test",
+  "kernel_args": "console=ttyS0 systemd.show_status=1",
+  "browser": "brave",
+  "developer_tools": { "codex": true },
+  "android_apps": { "enabled": { "google_play": true } }
+}

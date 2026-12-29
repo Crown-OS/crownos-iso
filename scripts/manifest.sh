@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Reads components.toml, the manifest of every CrownOS package.
 #
-#   manifest.sh names system|live|installed|online|optional|all
+#   manifest.sh names system|live|installed|online|offline|optional|all
 #   manifest.sh resolve REPO_DIR [--icon-theme CHECKOUT] [--siblings DIR]
 #   manifest.sh published CHANNEL REPO_DIR [PACKAGE...]
 #
@@ -9,8 +9,9 @@
 #            image and in its offline mirror, live adds what only the live image
 #            runs, installed is what every installed system has (system plus the
 #            online packages), online is what installed systems download and the
-#            ISO does not carry, optional is opt-in, all is everything; it
-#            validates the manifest
+#            ISO does not carry, offline is only in the offline mirror for the
+#            installer to pick per machine, optional is opt-in, all is
+#            everything; it validates the manifest
 # resolve    fills REPO_DIR with every package: release assets are downloaded
 #            and checked against their sha256, source entries are built with
 #            makepkg at the ISO version; then indexes it unsigned. DIR holds the
@@ -44,8 +45,8 @@ validate() {
               then "\(.name): a placeholder entry (tag TODO or a zero sha256); pin a release with scripts/pin.sh"
             elif has("repo") and (.asset | sub("-[^-]+-[^-]+-[^-]+$"; "")) != .name
               then "\(.name): asset \(.asset) holds another package"
-            elif (.install // "system" | IN("system", "live", "installed", "optional") | not)
-              then "\(.name): install must be system, live, installed or optional"
+            elif (.install // "system" | IN("system", "live", "installed", "offline", "optional") | not)
+              then "\(.name): install must be system, live, installed, offline or optional"
             else empty end)')
     [[ -z $problems ]] || die "components.toml is invalid:"$'\n'"$problems"
 }
@@ -53,11 +54,12 @@ validate() {
 names() {
     validate
     local filter
-    case ${1:?names needs system, live, installed, online, optional or all} in
+    case ${1:?names needs system, live, installed, online, offline, optional or all} in
         system) filter='.install // "system" | . == "system"' ;;
         live) filter='.install // "system" | IN("system", "live")' ;;
         installed) filter='.install // "system" | IN("system", "installed")' ;;
         online) filter='.install == "installed"' ;;
+        offline) filter='.install == "offline"' ;;
         optional) filter='.install == "optional"' ;;
         all) filter='true' ;;
         *) die "unknown install set: $1" ;;
