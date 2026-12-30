@@ -1,4 +1,7 @@
+import { repositoryAsset } from "../../repo-worker/src/index.js";
 import { describeBucketFile, fetchFromBucket } from "./bucket.js";
+import { catalogResponse } from "./catalog.js";
+import { filePattern, mediaPath } from "./paths.js";
 import { countDownload } from "./download-count.js";
 import { serveLargeFile } from "./large-file-delivery.js";
 import { latestRoute } from "./latest-routes.js";
@@ -28,9 +31,18 @@ export default {
       return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
     }
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/repo/")) {
+      const asset = repositoryAsset(url.pathname.slice("/repo".length));
+      return asset ? Response.redirect(asset, 302) : new Response(null, { status: 404 });
+    }
     const fileName = url.pathname.slice(1);
     if (!fileName) return Response.redirect(releasesPage, 302);
-    if (fileName.includes("/")) return new Response("Not found\n", { status: 404 });
+    if (fileName === "catalog.json" || fileName === "catalog.sig") {
+      return catalogResponse(request, env, fileName);
+    }
+    if (fileName === "catalog.current" || (!filePattern.test(fileName) && !mediaPath(fileName))) {
+      return new Response("Not found\n", { status: 404 });
+    }
     const latest = latestRoute(fileName);
     if (latest) return latest(env, url.origin);
 

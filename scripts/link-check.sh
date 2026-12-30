@@ -10,8 +10,13 @@
 #   link-check.sh channel CHANNEL  one published channel: testing, stable or vX.Y.Z
 #   link-check.sh repo DIR         an unsigned resolved repository (manifest.sh resolve)
 #
+# CROWNOS_PLATFORM selects the platform (default: x86_64). apple-silicon is not
+# supported: its systems also use the Aurora repositories, which this check does
+# not read.
+#
 # The reports go to CROWNOS_LINK_CHECK_OUTPUT (default target/link-check) as report.md and
-# report.json. CROWNOS_REPOSITORY_URL replaces https://repo.crownos.org.
+# report.json. CROWNOS_REPOSITORY_URL replaces the URL of
+# the platform's channels.
 #
 # Exit status: 0 no breakage, 1 breakage found, 2 a mirror or an HTTP request
 # failed, 3 any other error: a missing tool, a bad argument, an unexpected
@@ -28,10 +33,14 @@ root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 # shellcheck source=scripts/lib.sh
 source "$root/scripts/lib.sh"
 
-readonly repository_url=${CROWNOS_REPOSITORY_URL:-https://repo.crownos.org}
+case $crownos_platform in
+    x86_64) default_repository_url=https://repo.crownos.org ;;
+    *) default_repository_url=https://download.crownos.org/repo/$crownos_platform ;;
+esac
+readonly repository_url=${CROWNOS_REPOSITORY_URL:-$default_repository_url}
 readonly output=${CROWNOS_LINK_CHECK_OUTPUT:-$root/target/link-check}
 readonly keyring=$root/packaging/crownos-keyring
-readonly chain_blocking_packages='^(crownos-update|crownos-settings|crownpositor|crownos-base)$'
+readonly chain_blocking_packages='^(crownos-update|crownos-settings|crownpositor|crownos-base|crownos-platform-.*)$'
 readonly max_attempts=4
 
 infrastructure_error() {
@@ -43,6 +52,20 @@ die() {
     exit 3
 }
 trap 'exit 3' ERR
+
+# shellcheck disable=SC2016
+case $crownos_platform in
+    x86_64 | mac-intel)
+        third_party_repositories=(core extra multilib)
+        third_party_server='https://geo.mirror.pkgbuild.com/$repo/os/$arch'
+        ;;
+    arm64 | snapdragon)
+        third_party_repositories=(core extra alarm aur)
+        third_party_server='http://mirror.archlinuxarm.org/$arch/$repo'
+        ;;
+    *) die "link-check.sh does not know the repositories of $crownos_platform" ;;
+esac
+readonly third_party_repositories third_party_server
 
 require_tools bsdtar curl gpg gpgv jq pacman python3 readelf
 work=$(mktemp -d)
@@ -81,9 +104,9 @@ note() { printf '%s\n' "$*" | tee -a "$notices"; }
 # shellcheck disable=SC2016
 installed_pacman_conf() {
     local crownos_server=${1:-} crownos_signature_level=${2:-} repository
-    printf '[options]\nArchitecture = x86_64\nSigLevel = Required DatabaseOptional\n'
-    for repository in core extra multilib; do
-        printf '\n[%s]\nSigLevel = Never\nServer = https://geo.mirror.pkgbuild.com/$repo/os/$arch\n' "$repository"
+    printf '[options]\nArchitecture = %s\nSigLevel = Required DatabaseOptional\n' "$crownos_architecture"
+    for repository in "${third_party_repositories[@]}"; do
+        printf '\n[%s]\nSigLevel = Never\nServer = %s\n' "$repository" "$third_party_server"
     done
     [[ -z $crownos_server ]] || printf '\n[crownos]\nSigLevel = %s\nServer = %s\n' "$crownos_signature_level" "$crownos_server"
 }
@@ -228,8 +251,8 @@ check_published() {
     fetch "$repository_url/$reference/manifest.toml" "$directory/manifest.toml"
     fetch "$repository_url/$reference/manifest.toml.sig" "$directory/manifest.toml.sig"
     verify_signature "$directory/manifest.toml"
-    fetch "$repository_url/$reference/x86_64/crownos.db" "$directory/crownos.db"
-    fetch "$repository_url/$reference/x86_64/crownos.db.sig" "$directory/crownos.db.sig"
+    fetch "$repository_url/$reference/$crownos_architecture/crownos.db" "$directory/crownos.db"
+    fetch "$repository_url/$reference/$crownos_architecture/crownos.db.sig" "$directory/crownos.db.sig"
     verify_signature "$directory/crownos.db"
     {
         toml json "$directory/manifest.toml" | jq -r '.packages[]'

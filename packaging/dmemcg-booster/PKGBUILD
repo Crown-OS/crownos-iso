@@ -1,8 +1,9 @@
 # shellcheck shell=bash disable=SC2034,SC2154
 # The AUR PKGBUILD of dmemcg-booster (https://aur.archlinux.org/packages/dmemcg-booster),
 # built by CrownOS. pkgrel is above the 0.1.3-1 of CachyOS. The package enables
-# its user unit for each session through a static link; 80-crownos.preset of
-# crownos-base enables the system unit.
+# its user unit for each session through a static link; the preset of
+# crownos-platform enables the system unit. Only the x86_64 platforms have it: the
+# kernel of Arch Linux ARM has no dmem cgroup controller.
 
 pkgname=dmemcg-booster
 pkgver=0.1.3

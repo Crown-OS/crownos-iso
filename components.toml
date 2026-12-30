@@ -7,6 +7,7 @@ repo = "Crown-OS/crownos-installer"
 tag = "v0.8.1"
 asset = "crownos-installer-0.8.1-1-x86_64.pkg.tar.zst"
 sha256 = "276c42a9dd303813c3415a81673e03fe2b51354bdd8ac5cc5af49d7b660eadc0"
+platforms = ["x86_64", "arm64", "snapdragon", "mac-intel"]
 install = "live"
 
 [[package]]
@@ -166,6 +167,31 @@ name = "crownos-base"
 source = "packaging/crownos-base"
 
 [[package]]
+name = "crownos-platform-x86_64"
+source = "packaging/crownos-platform"
+platforms = ["x86_64"]
+
+[[package]]
+name = "crownos-platform-arm64"
+source = "packaging/crownos-platform"
+platforms = ["arm64"]
+
+[[package]]
+name = "crownos-platform-snapdragon"
+source = "packaging/crownos-platform"
+platforms = ["snapdragon"]
+
+[[package]]
+name = "crownos-platform-apple-silicon"
+source = "packaging/crownos-platform"
+platforms = ["apple-silicon"]
+
+[[package]]
+name = "crownos-platform-mac-intel"
+source = "packaging/crownos-platform"
+platforms = ["mac-intel"]
+
+[[package]]
 name = "crownos-neovim"
 source = "packaging/crownos-neovim"
 
@@ -180,6 +206,7 @@ source = "packaging/yay"
 [[package]]
 name = "dmemcg-booster"
 source = "packaging/dmemcg-booster"
+platforms = ["x86_64", "mac-intel"]
 
 [[package]]
 name = "crownos-agent-skills"
@@ -266,6 +293,7 @@ repo = "Crown-OS/crowndictator"
 tag = "v0.4.0"
 asset = "crowndictator-cuda-0.4.0-1-x86_64.pkg.tar.zst"
 sha256 = "c847a75065ea532ba91af4ae435c3e09545b2d24f954e46387da07ea27588273"
+platforms = ["x86_64"]
 install = "optional"
 pkgbuild = "packaging/PKGBUILD"
 

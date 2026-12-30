@@ -16,14 +16,20 @@
 # CROWNOS_ROOTS_LOCK and CROWNOS_ROLLBACK_CONF replace the device of /, the
 # mount point of the running root (/), the mount point of the top level
 # (/run/crownos-roots), the lock file (/run/crownos-roots.lock) and the
-# rollback boot entry (/efi/EFI/refind/crownos-rollback.conf).
+# rollback boot entry (the rEFInd file or the systemd-boot addon on /efi).
 
 set -euo pipefail
 
 mount_point=${CROWNOS_ROOTS_MOUNT:-/run/crownos-roots}
 running_root=${CROWNOS_RUNNING_ROOT:-/}
 lock_file=${CROWNOS_ROOTS_LOCK:-/run/crownos-roots.lock}
-rollback_conf=${CROWNOS_ROLLBACK_CONF:-/efi/EFI/refind/crownos-rollback.conf}
+refind_rollback_conf=/efi/EFI/refind/crownos-rollback.conf
+systemd_boot_rollback_addon=/efi/EFI/Linux/crownos-rollback.efi.extra.d/recover.addon.efi
+if [[ -n ${CROWNOS_ROLLBACK_CONF:-} ]]; then
+    rollback_entries=("$CROWNOS_ROLLBACK_CONF")
+else
+    rollback_entries=("$refind_rollback_conf" "$systemd_boot_rollback_addon")
+fi
 usage='usage: crownos-replaced-roots list | prune --keep N'
 default_path=
 mounted_roots=()
@@ -178,7 +184,7 @@ foreign_among() {
     done
 }
 
-rollback_conf_names() { grep -qs "crownos\\.recover=$1\\b" "$rollback_conf"; }
+rollback_entry_names() { LC_ALL=C grep -aqs "crownos\\.recover=$1\\b" "${rollback_entries[@]}"; }
 
 refusal_reason() {
     local path=$1 number info nested foreign
@@ -188,7 +194,7 @@ refusal_reason() {
         info=$mount_point/@snapshots/$number/info.xml
         is_recovered_copy "${info%/info.xml}" || { echo 'the hook did not make it'; return; }
         has_userdata_key "$info" crownos-rollback && { echo 'it is a rollback snapshot'; return; }
-        rollback_conf_names "$number" && { echo 'the rollback boot entry names it'; return; }
+        rollback_entry_names "$number" && { echo 'the rollback boot entry names it'; return; }
     fi
     is_mounted_or_above_a_mount "$path" && { echo 'it is mounted or holds a mounted subvolume'; return; }
     [[ $(btrfs property get -ts -- "$mount_point/$path" ro 2>/dev/null) == ro=false ]] || { echo 'it is read-only or its flags are unreadable'; return; }

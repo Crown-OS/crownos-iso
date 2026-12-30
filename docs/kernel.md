@@ -1,8 +1,12 @@
 # Kernel
 
 CrownOS uses `linux`, the kernel of Arch Linux, on the live image and on
-installed systems. The installer adds `nvidia-open` for NVIDIA GPUs of the
-Turing generation and later. Older NVIDIA GPUs use Nouveau.
+installed x86_64 and Intel Mac systems. The arm64 and snapdragon platforms use
+`linux-aarch64` of Arch Linux ARM, and Apple silicon uses the kernel of Aurora
+(see [platforms.md](platforms.md)). The rest of this page is about `linux`.
+
+The installer adds `nvidia-open` for NVIDIA GPUs of the Turing generation and
+later. Older NVIDIA GPUs use Nouveau.
 
 Run `pacman -Q linux` to see the installed package and `uname -r` to see the
 running kernel. Restart after a kernel update.
@@ -23,11 +27,12 @@ Check the kernel configuration of a new major version before a release build:
 
 Change these together:
 
-- `packages/system.list` and `packages/drivers.list`;
+- `system.list` and `drivers.list` in `packages/platforms/x86_64/` and
+  `packages/platforms/mac-intel/`;
 - `profile/airootfs/etc/mkinitcpio.d/linux.preset`;
 - `profile/efiboot/loader/entries/01-crownos.conf`;
 - the `vmlinuz-` and `initramfs-` names in `scripts/install-test.sh`;
-- `packaging/boot/` (`crownos-esp-kernel` and its pacman hook);
+- `packaging/boot/refind/` (`crownos-esp-kernel` and its pacman hook);
 - crownos-installer `base::KERNEL` and crownos-update `rollback/stanza.rs`.
 
 ## The move from linux-cachyos

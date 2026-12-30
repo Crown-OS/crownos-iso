@@ -1,0 +1,6 @@
+# Board identities from crownos-snapdragon/media.toml. Omit blocked boards.
+lenovo,yoga-slim7x
+lenovo,thinkpad-t14s-lcd
+lenovo,thinkpad-t14s-oled
+dell,xps13-9345
+qcom,x1e001de-devkit

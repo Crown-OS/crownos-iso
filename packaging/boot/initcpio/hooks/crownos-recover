@@ -2,8 +2,8 @@
 # shellcheck shell=sh
 # With crownos.recover=<N> on the kernel command line, makes a writable copy of
 # snapper snapshot N the btrfs default subvolume, which the root mount that
-# follows then mounts. The rEFInd entry "Rollback to CrownOS <version>" names
-# the snapshot crownos-updated took before its last update. Any failure falls
+# follows then mounts. The rollback entry of the boot loader names the snapshot
+# crownos-updated took before its last update. Any failure falls
 # through to the current version.
 #
 # Each rollback leaves the root it replaces behind as an ordinary subvolume:

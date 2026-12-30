@@ -1,5 +1,9 @@
 # Publishing CrownOS
 
+See [multi-platform distribution](../qualifications/README.md) for per-platform
+package channels, hardware evidence, signed catalogs and recovery. The original
+x86 channel and its URLs remain available.
+
 `components.toml` pins every CrownOS package. Pinning a new version there and
 merging it is the only way a component version enters the system; an ISO tag is
 the only way it reaches installed systems.
@@ -51,6 +55,8 @@ must have:
 version = "0.4.2"
 build_id = "<crownos-iso commit>"
 channel = "stable"                           # testing builds: "testing"
+platform = "x86_64"                          # CROWNOS_PLATFORM (docs/platforms.md)
+architecture = "x86_64"                      # x86_64 | aarch64
 restart = "soft-reboot"                      # session | soft-reboot | reboot
 notes = "notes.md"                           # the file beside the manifest
 releases = ["0.1.0", "0.1.2", ..., "0.4.2"]  # every v* tag up to version
@@ -130,7 +136,8 @@ writes `EFI/refind/crownos-rollback.conf`. To go back, hold Space while the
 computer starts and choose "Rollback to CrownOS <from>". The initramfs hook
 `crownos-recover` then makes a writable copy of that snapshot the root, and
 `crownos-recover-finish.service` copies the kept kernel pair back
-(`crownos-esp-kernel restore`).
+(`crownos-esp-kernel restore`). The arm64 and snapdragon platforms use
+systemd-boot and one kernel image instead; see [platforms.md](platforms.md).
 
 A rollback leaves the root that it replaced as a btrfs subvolume: `@` after the
 first rollback, `@snapshots/<N>/snapshot` after later ones. The hook writes the
@@ -222,6 +229,9 @@ source = "packaging/crownos-base"
 - A release entry reuses the package the component's release publishes; the
   asset is downloaded and checked against `sha256`. A source entry is built from
   that directory with `makepkg` at the ISO version.
+- `aarch64 = { asset, sha256 }` is the ARM package of the same tag, and
+  `platforms = [...]` limits an entry to those platforms (see
+  [platforms.md](platforms.md)).
 - `siblings` is copied from the release's `siblings.lock`: the sibling commits the
   package was built against. Absent means unknown; `{}` means it has none.
   `gen-pkgbuilds.sh` skips packages whose siblings are unknown.
@@ -247,8 +257,9 @@ source = "packaging/crownos-base"
 
 Never edit pins by hand: `just pin Crown-OS/crownbar v0.4.0` (or
 `just pin --latest Crown-OS/crownbar`) downloads, hashes and writes them. A pin
-replaces the entry's `siblings` with the new release's lock; `install`,
-`pkgbuild` and `allow_stale` are kept, so remove `allow_stale` yourself once the
+replaces the entry's `siblings` with the new release's lock, and its `aarch64`
+with the ARM package of the new release, if there is one; `install`,
+`platforms`, `pkgbuild` and `allow_stale` are kept, so remove `allow_stale` yourself once the
 repository is tagged again. `scripts/toml.py` rewrites the file canonically, so
 comments are not kept.
 
@@ -257,6 +268,7 @@ comments are not kept.
 | Script | Does |
 |---|---|
 | `manifest.sh names system\|live\|installed\|online\|offline\|optional\|all` | lists and validates |
+| `manifest.sh unpinned` | lists the packages of `CROWNOS_PLATFORM` that have no release for its architecture |
 | `manifest.sh resolve DIR [--icon-theme CHECKOUT] [--siblings DIR]` | downloads, verifies and builds every package into DIR, indexed unsigned; the siblings directory holds the `crownos-plugins` and `crownos-config` checkouts that `crownos-agent-skills` reads (CI checks them out under `siblings/`) |
 | `manifest.sh published CHANNEL DIR [PACKAGE...]` | prints the published manifest for DIR; each PACKAGE is an extra system package in DIR |
 | `pin.sh` | the only writer of `components.toml` |
@@ -298,7 +310,8 @@ crownos-iso (`github.token` in CI).
 
 | Package | Holds |
 |---|---|
-| `crownos-base` | what the old `crownos-desktop` meta installed except the components: the CrownOS defaults from `defaults/` in `/usr/share/crownos/defaults`, the files of `dotfiles/` at their paths, GTK themes from `themes/gtk` and the icon theme, wallpapers, `.desktop` files, polkit policies, D-Bus services, the tty launcher, the windows-apps and memory helpers, fontconfig, the `crownos-updated` and `crownos-update-notify` units and `/usr/lib/tmpfiles.d/crownos.conf` and the `kernel.yama.ptrace_scope = 1` sysctl drop-in; depends on `packages/desktop.list`; ships `packaging/boot/` (pacman hooks, initcpio hooks, helpers, systemd units, `/etc/snapper/configs/root`) |
+| `crownos-base` | what the old `crownos-desktop` meta installed except the components: the CrownOS defaults from `defaults/` in `/usr/share/crownos/defaults`, the files of `dotfiles/` at their paths, GTK themes from `themes/gtk` and the icon theme, wallpapers, `.desktop` files, polkit policies, D-Bus services, the tty launcher, the memory helper, fontconfig, the `crownos-updated` and `crownos-update-notify` units and `/usr/lib/tmpfiles.d/crownos.conf` and the `kernel.yama.ptrace_scope = 1` sysctl drop-in; depends on `packages/desktop.list` and on `crownos-platform` |
+| `crownos-platform-<id>` | what is different on each platform ([platforms.md](platforms.md)): `/usr/lib/crownos/platform`, the drivers in `packages/platforms/<id>/platform.list`, the system preset, `packaging/boot/` (pacman hooks, initcpio hooks, helpers, systemd units, `/etc/snapper/configs/root`) and, on x86_64 processors, the helpers for games and Windows apps |
 | `crownos-release` | `/usr/lib/crownos/os-release`, a pacman hook copying it over `/usr/lib/os-release`, and `/usr/lib/crownos/post-update` when the release has a `post-update.sh` |
 | `crownos-keyring` | the repository key for `pacman-key --populate crownos` |
 | `crownos-source` | opt-in: `-march=native` and paru's `[crownos-src]` |
@@ -361,16 +374,16 @@ pointer here while `packaging/crownos-keyring/crownos.gpg` is missing.
    gpg --armor --export-secret-keys packages@crownos.org   # → secret CROWNOS_SIGNING_KEY
    ```
 
-1. **Cloudflare redirect.** In the `crownos.org` zone add a proxied
-   `AAAA repo 100::` record (no origin; the redirect answers first) and four
-   Single Redirect rules, 302, query string not preserved:
-
-   | When the request URL matches (wildcard) | Redirect to |
-   |---|---|
-   | `https://repo.crownos.org/*/x86_64/*` | `https://github.com/Crown-OS/crownos-iso/releases/download/repo-${1}/${2}` |
-   | `https://repo.crownos.org/*/manifest.toml*` | `https://github.com/Crown-OS/crownos-iso/releases/download/repo-${1}/manifest.toml${2}` |
-   | `https://repo.crownos.org/crownos.asc` | `https://github.com/Crown-OS/crownos-iso/releases/download/repo-stable/crownos.asc` |
-   | `https://repo.crownos.org/*/notes.md*` | `https://github.com/Crown-OS/crownos-iso/releases/download/repo-${1}/notes.md${2}` |
+1. **Cloudflare repository worker.** Keep a proxied `repo.crownos.org`
+   DNS record. Deploy the route from `repo-worker/` with `wrangler deploy`.
+   Keep existing x86 redirects for older installations. Deploy the download
+   worker from the same commit. New systems use
+   `https://download.crownos.org/repo/<platform>/<channel>/` because old
+   wildcard rules on the legacy host run before its worker and can select
+   the wrong GitHub tag. The download worker routes the manifest, signatures, release
+   notes and packages to the release `repo-<platform>-<channel>`. The
+   legacy and explicit x86 URLs both select `repo-<channel>`. A request
+   for a different architecture fails before redirection.
 
 2. **crownos-iso secrets and variables** (Settings → Secrets and variables → Actions):
 
@@ -400,12 +413,11 @@ pointer here while `packaging/crownos-keyring/crownos.gpg` is missing.
    bucket `crownos-releases`. The bucket is private because B2 makes a bucket
    public only after a card payment. The Worker in `download-worker/` reads the
    bucket with a read-only key and forwards `Range`, so interrupted downloads
-   continue. B2 egress to Cloudflare is free, and B2 stores 10 GB free, so
-   `b2-publish.sh` stops before the upload when the old and the new ISO do not
-   fit together.
+   continue. Set `CROWNOS_B2_MAX_BYTES` to the approved byte limit. The
+   flat ISO publisher keeps the previous x86 image and needs enough space
+   for the new upload before it retires older images.
 
-   - In B2, set the lifecycle of `crownos-releases` to *Keep only the last
-     version of the file*.
+   - Keep all versions of `catalog.current` in the B2 lifecycle rules.
    - Make an application key with read and write access to `crownos-releases`
      only. Put its key ID and key into the secrets `CROWNOS_B2_KEY_ID` and
      `CROWNOS_B2_APPLICATION_KEY`.

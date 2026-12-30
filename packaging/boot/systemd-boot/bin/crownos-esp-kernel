@@ -1,0 +1,225 @@
+#!/usr/bin/env bash
+# Keeps the unified kernel image (UKI) that systemd-boot starts on the EFI
+# partition, and the copy that boots the version before the last update. It is
+# the systemd-boot form of the rEFInd program of the same name.
+#
+#   crownos-esp-kernel install       kernel + new initramfs -> crownos.efi. The
+#                                    installer runs it once, the pacman hook
+#                                    runs it after each change
+#   crownos-esp-kernel keep          crownos.efi -> crownos-rollback.efi;
+#                                    crownos-updated runs it before an update
+#                                    and stops when it fails
+#   crownos-esp-kernel rollback-entry SNAPSHOT
+#                                    makes crownos-rollback.efi start snapper
+#                                    snapshot SNAPSHOT; run it after keep
+#   crownos-esp-kernel remove-rollback-entry
+#                                    deletes crownos-rollback.efi
+#   crownos-esp-kernel restore       crownos-rollback.efi -> crownos.efi, after
+#                                    a rollback boot
+#
+# systemd-boot lists each .efi file in EFI/Linux. The parameter crownos.recover
+# is in an addon beside the rollback image, and systemd-stub adds it to the
+# kernel command line. So the rollback image stays a copy of the image that
+# worked, and restore puts it back without a rebuild. While there is no addon,
+# the copy starts the current root, which is safe.
+#
+# CROWNOS_ESP overrides the EFI mount point (/efi). CROWNOS_SYSROOT prefixes the
+# other files that the program reads, for a test.
+
+set -euo pipefail
+
+readonly kernel_package=linux-aarch64
+readonly sysroot=${CROWNOS_SYSROOT:-}
+readonly esp=${CROWNOS_ESP:-/efi}
+readonly kernel_image=$sysroot/boot/Image
+readonly devicetree_directory=$sysroot/boot/dtbs
+readonly supported_boards=$sysroot/usr/lib/crownos/uki-devicetrees
+readonly computer_compatible=$sysroot/sys/firmware/devicetree/base/compatible
+readonly kernel_cmdline=$sysroot/etc/kernel/cmdline
+readonly platform_parameters=$sysroot/usr/lib/crownos/uki-cmdline
+readonly release_file=$sysroot/usr/lib/crownos/os-release
+readonly stub_directory=$sysroot/usr/lib/systemd/boot/efi
+readonly hardware_ids=$sysroot/usr/lib/systemd/boot/hwids/aa64
+
+readonly current=$esp/EFI/Linux/crownos.efi
+readonly rollback=$esp/EFI/Linux/crownos-rollback.efi
+readonly rollback_addons=$rollback.extra.d
+readonly loader_conf=$esp/loader/loader.conf
+
+warn() { printf 'crownos-esp-kernel: %s\n' "$*" >&2; }
+die() {
+    warn "$@"
+    exit 1
+}
+
+require_esp() {
+    mountpoint -q -- "$esp" || die "$esp is not mounted; the EFI partition was left alone"
+}
+
+size_of() {
+    if [[ -e $1 ]]; then stat -c %s -- "$1"; else echo 0; fi
+}
+
+free_bytes() { df --output=avail -B1 -- "$esp" | tail -n 1 | tr -d ' '; }
+
+# Copies $1 to $2 through a temporary name, so an interrupted copy never has a
+# name that systemd-boot lists.
+replace_file() {
+    if ! cp -- "$1" "$2.tmp" || ! sync -- "$2.tmp" || ! mv -f -- "$2.tmp" "$2"; then
+        rm -f -- "$2.tmp"
+        die "could not write $2"
+    fi
+}
+
+# With two images on the partition, only a default keeps systemd-boot from
+# starting the rollback. A default that is already there is not changed.
+ensure_default_entry() {
+    if grep -Eqs '^[[:space:]]*default[[:space:]]' "$loader_conf"; then return; fi
+    mkdir -p -- "${loader_conf%/*}"
+    printf 'default crownos.efi\n' >>"$loader_conf"
+}
+
+kernel_version() {
+    local directories
+    directories=$(pacman -Qql "$kernel_package") || die "$kernel_package is not installed"
+    sed -n 's|^/usr/lib/modules/\([^/]*\)/$|\1|p' <<<"$directories" | head -n 1
+}
+
+# Prints the lines of FILE that are not empty and not a comment.
+content_lines() { sed -E '/^[[:space:]]*(#|$)/d' -- "$1"; }
+
+# The parameters of the installed system, then each parameter of the platform
+# that they do not have.
+kernel_parameters() {
+    local installed parameter
+    [[ -e $kernel_cmdline ]] || die "$kernel_cmdline is missing"
+    installed=$(content_lines "$kernel_cmdline" | paste -sd ' ')
+    [[ " $installed" == *[[:space:]]root=* ]] || die "$kernel_cmdline names no root; the image would not start"
+    if [[ -e $platform_parameters ]]; then
+        while read -r parameter; do
+            [[ " $installed " == *[[:space:]]"$parameter"[[:space:]]* ]] || installed+=" $parameter"
+        done < <(content_lines "$platform_parameters")
+    fi
+    printf '%s\n' "$installed"
+}
+
+# Match exact board identities. File names can change when the kernel updates.
+# Hypervisor (-el2) trees can have the same compatible string as native trees.
+collect_devicetrees() {
+    devicetrees=()
+    if [[ ! -e $supported_boards ]]; then
+        if [[ -f $sysroot/usr/lib/crownos/platform ]] && grep -qx snapdragon "$sysroot/usr/lib/crownos/platform"; then
+            die "missing Snapdragon board list"
+        fi
+        return 0
+    fi
+    local boards expression file compatible computer='' computer_found=false
+    boards=$(sed -n 's/^[[:space:]]*"compatible": *"\([a-zA-Z0-9,_-]*\)".*/\1/p' "$hardware_ids"/*.json |
+        grep -Fx -f <(content_lines "$supported_boards") | sort -u) ||
+        die "no device tree matches the platform and systemd hardware IDs"
+    expression="($(paste -sd '|' <<<"$boards"))\$"
+    if [[ -e $computer_compatible ]]; then IFS= read -r -d '' computer <"$computer_compatible" || true; fi
+    while IFS= read -r -d '' file; do
+        [[ $file != *-el2.dtb ]] || continue
+        # The binary search only narrows the list. Only the first compatible
+        # value at the root identifies a board, as opposed to its processor.
+        compatible=$(fdtget -t s "$file" / compatible) || die "cannot read the device tree $file"
+        compatible=${compatible%% *}
+        grep -Fxq -- "$compatible" <<<"$boards" || continue
+        devicetrees+=("--devicetree-auto=$file")
+        if [[ $compatible == "$computer" ]]; then computer_found=true; fi
+    done < <(LC_ALL=C grep -alzZE "$expression" -- "$devicetree_directory"/qcom/*.dtb)
+    ((${#devicetrees[@]} > 0)) || die "no device tree in $devicetree_directory belongs to a known board"
+    [[ -z $computer ]] || $computer_found ||
+        die "$kernel_package has no device tree for this computer ($computer); $current was left alone"
+    devicetrees+=("--hwids=$hardware_ids")
+}
+
+# mkinitcpio exits with an error when it leaves something out, and still writes
+# the image. The kernel before this one has no modules any more, so the new
+# image is installed also then, and the error becomes the exit status.
+install_kernel() {
+    require_esp
+    [[ -s $kernel_image ]] || die "$kernel_image is missing; install $kernel_package"
+    local version parameters build_status=0 os_release=$release_file
+    local -a devicetrees
+    parameters=$(kernel_parameters)
+    version=$(kernel_version)
+    [[ -n $version ]] || die "$kernel_package holds no kernel modules"
+    [[ -e $os_release ]] || os_release=$sysroot/etc/os-release
+    collect_devicetrees
+
+    work=$(mktemp -d "${TMPDIR:-/var/tmp}/crownos-esp-kernel.XXXXXX")
+    trap 'rm -rf -- "$work"' EXIT
+    mkinitcpio -k "$version" -g "$work/initramfs.img" || build_status=$?
+    [[ -s $work/initramfs.img ]] || die "mkinitcpio built no initramfs; $current was left alone"
+    ukify build --efi-arch=aa64 --stub="$stub_directory/linuxaa64.efi.stub" \
+        --linux="$kernel_image" --initrd="$work/initramfs.img" --uname="$version" \
+        --cmdline="$parameters" --os-release="@$os_release" "${devicetrees[@]}" \
+        --output="$work/crownos.efi" || die "ukify failed; $current was left alone"
+    (($(free_bytes) >= $(size_of "$work/crownos.efi"))) ||
+        die "the EFI partition has no room for the new kernel image; $current was left alone"
+    mkdir -p -- "${current%/*}"
+    replace_file "$work/crownos.efi" "$current"
+    ensure_default_entry
+    ((build_status == 0)) || die "mkinitcpio reported errors; $current is new but may be incomplete"
+}
+
+remove_rollback_entry() {
+    require_esp
+    rm -rf -- "$rollback_addons"
+    rm -f -- "$rollback"
+}
+
+# After the copy, the partition must still have room for the next crownos.efi,
+# which can be a little larger than this one.
+keep() {
+    require_esp
+    [[ -s $current ]] || die "$current is missing; there is nothing to keep"
+    local need
+    need=$(size_of "$current")
+    (($(free_bytes) + $(size_of "$rollback") >= 2 * need + need / 8)) ||
+        die "the EFI partition has no room to keep a rollback copy"
+    rm -rf -- "$rollback_addons"
+    if cmp -s -- "$current" "$rollback"; then return; fi
+    rm -f -- "$rollback"
+    replace_file "$current" "$rollback"
+}
+
+write_rollback_entry() {
+    local snapshot=$1
+    [[ $snapshot =~ ^[1-9][0-9]*$ ]] || die "'$snapshot' is not a snapshot number"
+    require_esp
+    [[ -s $rollback ]] || die "$rollback is missing; run keep first"
+    ensure_default_entry
+    work=$(mktemp -d "${TMPDIR:-/var/tmp}/crownos-esp-kernel.XXXXXX")
+    trap 'rm -rf -- "$work"' EXIT
+    ukify build --efi-arch=aa64 --stub="$stub_directory/addonaa64.efi.stub" \
+        --cmdline="crownos.recover=$snapshot" --output="$work/recover.addon.efi" ||
+        die "ukify could not build the rollback entry"
+    mkdir -p -- "$rollback_addons"
+    replace_file "$work/recover.addon.efi" "$rollback_addons/recover.addon.efi"
+}
+
+restore() {
+    require_esp
+    [[ -s $rollback ]] || die "$rollback is missing; there is nothing to restore"
+    if cmp -s -- "$rollback" "$current"; then return; fi
+    (($(free_bytes) >= $(size_of "$rollback"))) ||
+        die "the EFI partition has no room to restore the rollback kernel"
+    replace_file "$rollback" "$current"
+}
+
+usage() {
+    printf 'usage: %s install|keep|rollback-entry SNAPSHOT|remove-rollback-entry|restore\n' "${0##*/}" >&2
+    exit 64
+}
+
+case ${1:-}:$# in
+install:1) install_kernel ;;
+keep:1) keep ;;
+rollback-entry:2) write_rollback_entry "$2" ;;
+remove-rollback-entry:1) remove_rollback_entry ;;
+restore:1) restore ;;
+*) usage ;;
+esac

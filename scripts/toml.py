@@ -18,8 +18,8 @@ HEADER = (
     "# rewrites this file. Change it with pin.sh or keep edits to plain values.\n"
 )
 TABLE_KEY_ORDER = (
-    "name", "version", "repo", "tag", "asset", "sha256", "source",
-    "install", "pkgbuild", "allow_stale", "siblings",
+    "name", "version", "repo", "tag", "asset", "sha256", "aarch64", "source",
+    "platforms", "install", "pkgbuild", "allow_stale", "siblings",
 )
 
 

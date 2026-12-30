@@ -1,0 +1,2 @@
+enable scx_loader.service
+enable dmemcg-booster-system.service

@@ -5,8 +5,33 @@
 
 readonly release_repo=${RELEASE_REPO:-${GITHUB_REPOSITORY:-Crown-OS/crownos-iso}}
 
-# repo-testing, repo-stable and repo-<ISO tag>: never matched by the v* release triggers.
-release_tag() { printf 'repo-%s\n' "$1"; }
+release_tag() {
+    if [[ $crownos_platform == x86_64 ]]; then
+        printf 'repo-%s\n' "$1"
+    else
+        printf 'repo-%s-%s\n' "$crownos_platform" "$1"
+    fi
+}
+
+check_repository_manifest() {
+    toml json "$1" | jq -e --arg platform "$crownos_platform" --arg arch "$crownos_architecture" \
+        '.platform == $platform and .architecture == $arch and
+         (.packages | map(select(startswith("crownos-platform-"))) == ["crownos-platform-" + $platform])' \
+        >/dev/null || die "wrong or missing target in $1 for $crownos_platform"
+}
+
+check_repository_architecture() {
+    local package arch name
+    for package in "$1"/*.pkg.tar.zst; do
+        name=$(package_name "$package")
+        [[ $name == "$(package_field "$package" pkgname)" ]] || die "wrong package name in $package"
+        [[ $name != crownos-platform-* || $name == "crownos-platform-$crownos_platform" ]] ||
+            die "$name is for a different platform"
+        arch=$(package_field "$package" arch)
+        [[ $arch == "$(package_file_architecture "$package")" && ($arch == any || $arch == "$crownos_architecture") ]] ||
+            die "wrong architecture $arch in $package for $crownos_platform"
+    done
+}
 
 # Release assets are plain files, so the names repo-add links must be real files.
 dereference_db_links() {

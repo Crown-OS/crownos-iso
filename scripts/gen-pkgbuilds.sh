@@ -5,7 +5,8 @@
 #
 #   gen-pkgbuilds.sh REPO_DIR OUT_DIR
 #
-# REPO_DIR is a resolved repository (scripts/manifest.sh resolve). An entry with
+# REPO_DIR is a resolved repository (scripts/manifest.sh resolve) of the platform
+# in CROWNOS_PLATFORM. An entry with
 # a pkgbuild path builds from that file at its tag; any other entry gets the
 # generic Rust template, which installs the binaries the asset ships. Entries
 # whose workspace needs siblings that are not pinned yet are skipped. OUT_DIR is
@@ -80,7 +81,7 @@ pkgname=$(jq -r .name <<<"$entry")
 pkgver=${version%-*}
 pkgrel=${version##*-}
 pkgdesc='$description'
-arch=(x86_64)
+arch=($crownos_architecture)
 url='https://github.com/$repo'
 license=($(quoted_list "${licenses[@]}") )
 depends=($(quoted_list "${depends[@]}") )
@@ -197,7 +198,7 @@ README
 generated=()
 while read -r entry; do
     generate "$entry"
-done < <(manifest_json | jq -c '.package[] | select(.repo)')
+done < <(platform_packages | jq -c '.[] | select(.repo and (.unpinned | not))')
 
 for stale in "$out_dir"/*/; do
     stale=${stale%/}

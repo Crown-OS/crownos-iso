@@ -1,13 +1,16 @@
 # shellcheck shell=bash disable=SC2034,SC2154
-# The CrownOS system defaults every install carries: the services the desktop
-# needs, the distro defaults from defaults/, the dotfiles from dotfiles/, the
+# The CrownOS system defaults every install carries, the same on each platform:
+# the services the desktop needs, the distro defaults from defaults/, the dotfiles from dotfiles/, the
 # CrownOS GTK themes from themes/ and the icon theme and
 # wallpapers, the launcher that opens the desktop when a user signs in on tty1,
 # the drive automounter's user unit and polkit rule, the units of crownos-updated
 # and its notifier, the session target with the user units of the theme engine, the
-# polkit agent and crownlink-linux, and the boot recovery files from packaging/boot/. The
-# components themselves are pinned in components.toml and installed beside it,
-# not pulled in here.
+# polkit agent and crownlink-linux. The components themselves are pinned in
+# components.toml and installed beside it, not pulled in here.
+# The drivers, the boot files and the preset of the system units are in the
+# crownos-platform package of the platform. An update from a release that had
+# them here must install that package in the same transaction, or the kernel on
+# the EFI partition is no longer updated: so this depends on crownos-platform.
 # scripts/manifest.sh passes the version in CROWNOS_VERSION and the
 # crownos-icon-theme checkout in CROWNOS_ICON_THEME. /etc/default/useradd
 # belongs to shadow, so crownos-base.install sets the default shell through
@@ -16,7 +19,7 @@
 pkgname=crownos-base
 pkgver=${CROWNOS_VERSION:?}
 pkgrel=1
-pkgdesc='CrownOS system defaults: services, themes, configs and boot recovery'
+pkgdesc='CrownOS system defaults: services, themes and configs'
 arch=(any)
 url='https://github.com/Crown-OS/crownos-iso'
 license=(MIT)
@@ -24,13 +27,11 @@ install=crownos-base.install
 options=(!debug !strip)
 replaces=(crownos-desktop)
 conflicts=(crownos-desktop)
-mapfile -t depends < <(grep -Ev '^[[:space:]]*(#|$)' "$startdir/../../packages/desktop.list")
+mapfile -t depends < <(echo crownos-platform; grep -Ev '^[[:space:]]*(#|$)' "$startdir/../../packages/desktop.list")
 
 _defaults=$startdir/../../defaults
 _dotfiles=$startdir/../../dotfiles
 _themes=$startdir/../../themes
-_boot=$startdir/../boot
-[[ -e $_boot/snapper/root ]] && backup=(etc/snapper/configs/root)
 
 # dotfiles/ holds the files of other programs at the paths they install to.
 # A tool that reads a system file (etc/xdg, usr/share) gets it there, so it
@@ -46,17 +47,14 @@ package() {
     install -Dm644 -t "$pkgdir/usr/share/applications" "$startdir"/applications/*.desktop
     _package_appstore
     _package_process_monitor
-    _package_windows_apps
-    _package_gaming
     _package_memory
     _package_automount
     _package_updates
     _package_brightness
     _package_remote_desktop
     _package_ptrace_scope
-    _package_gaming_tuning
+    _package_disk_schedulers
     _package_bitwarden_extension
-    _package_boot_recovery
 }
 
 _package_theme() {
@@ -112,18 +110,6 @@ _package_process_monitor() {
     install -Dm644 -t "$pkgdir/usr/lib/systemd/system" "$startdir/process-monitor/crownos-process-monitor-helper.service"
 }
 
-_package_windows_apps() {
-    install -Dm755 -t "$pkgdir/usr/bin" "$startdir/windows-apps/crownos-windows-apps"
-    install -Dm644 -t "$pkgdir/usr/share/polkit-1/actions" "$startdir/windows-apps/org.crownos.windows-apps.policy"
-    install -Dm644 -t "$pkgdir/usr/lib/systemd/system" "$startdir/windows-apps/crownos-windows-apps.service"
-}
-
-_package_gaming() {
-    install -Dm755 -t "$pkgdir/usr/bin" "$startdir/gaming/crownos-gaming"
-    install -Dm644 -t "$pkgdir/usr/share/polkit-1/actions" "$startdir/gaming/org.crownos.gaming.policy"
-    install -Dm644 -t "$pkgdir/usr/lib/systemd/system" "$startdir/gaming/crownos-gaming.service"
-}
-
 _package_memory() {
     install -Dm755 -t "$pkgdir/usr/bin" "$startdir/memory/crownos-memory"
     install -Dm644 -t "$pkgdir/usr/share/polkit-1/actions" "$startdir/memory/org.crownos.memory.policy"
@@ -145,11 +131,10 @@ _package_defaults() {
 }
 
 # crownos-updated and crownos-update-notify ship in crownos-update, which
-# packages only binaries (docs/publishing.md). systemd/80-crownos.preset enables the
-# daemon and the other system units; the notifier runs for every user through
+# packages only binaries (docs/publishing.md). The preset of crownos-platform
+# enables the daemon; the notifier runs for every user through
 # default.target.wants.
 _package_updates() {
-    install -Dm644 -t "$pkgdir/usr/lib/systemd/system-preset" "$startdir/systemd/80-crownos.preset"
     install -Dm644 -t "$pkgdir/usr/lib/systemd/system" "$startdir/update/crownos-updated.service"
     install -Dm644 -t "$pkgdir/usr/lib/systemd/user" "$startdir/update/crownos-update-notify.service"
     install -d "$pkgdir/usr/lib/systemd/user/default.target.wants"
@@ -178,14 +163,10 @@ _package_ptrace_scope() {
     install -Dm644 -t "$pkgdir/usr/lib/sysctl.d" "$startdir/ptrace/90-crownos-ptrace-scope.conf"
 }
 
-# The gaming tuning that Bazzite, Nobara and CachyOS also ship: load ntsync
-# for Proton and Wine, turn off the split lock mitigation that makes some
-# games stutter, and give each disk type its best I/O scheduler. CrownOS
-# manages zram through the installer and crownos-memory.
-_package_gaming_tuning() {
-    install -Dm644 -t "$pkgdir/usr/lib/modules-load.d" "$startdir/gaming/ntsync.conf"
-    install -Dm644 -t "$pkgdir/usr/lib/sysctl.d" "$startdir/gaming/90-crownos-gaming.conf"
-    install -Dm644 -t "$pkgdir/usr/lib/udev/rules.d" "$startdir/gaming/60-ioschedulers.rules"
+# The I/O scheduler that fits each disk type best, as Bazzite, Nobara and
+# CachyOS set it. CrownOS manages zram through the installer and crownos-memory.
+_package_disk_schedulers() {
+    install -Dm644 -t "$pkgdir/usr/lib/udev/rules.d" "$startdir/storage/60-ioschedulers.rules"
 }
 
 # Chromium installs the Bitwarden extension through a managed policy, so a
@@ -203,23 +184,3 @@ _package_automount() {
     ln -s ../crownos-automount.service "$pkgdir/usr/lib/systemd/user/default.target.wants/crownos-automount.service"
     install -Dm644 -t "$pkgdir/usr/share/polkit-1/rules.d" "$startdir/automount/50-crownos-automount.rules"
 }
-
-_install_each() {
-    local mode=$1 destination=$2 file
-    shift 2
-    for file; do
-        install -Dm"$mode" -t "$pkgdir/$destination" "$file"
-    done
-}
-
-_package_boot_recovery() (
-    shopt -s nullglob
-    _install_each 644 usr/share/libalpm/hooks "$_boot"/hooks/*.hook
-    _install_each 644 usr/lib/initcpio/install "$_boot"/initcpio/install/*
-    _install_each 644 usr/lib/initcpio/hooks "$_boot"/initcpio/hooks/*
-    _install_each 755 usr/bin "$_boot"/bin/*
-    _install_each 644 usr/lib/systemd/system "$_boot"/systemd/*
-    if [[ -e $_boot/snapper/root ]]; then
-        install -Dm644 "$_boot/snapper/root" "$pkgdir/etc/snapper/configs/root"
-    fi
-)

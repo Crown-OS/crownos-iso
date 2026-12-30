@@ -1,0 +1,4 @@
+# The kernel of Arch Linux ARM and the keys of its repositories, on the live
+# image and on an installed system.
+archlinuxarm-keyring
+linux-aarch64

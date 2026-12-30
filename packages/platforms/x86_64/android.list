@@ -1,0 +1,9 @@
+# Android apps: Waydroid and the packages it runs on. crownos-installer adds
+# these, with crownos-android, only when the user turns Android apps on. Only
+# in the offline mirror.
+waydroid
+lxc
+python-gbinder
+libgbinder
+libglibutil
+dnsmasq

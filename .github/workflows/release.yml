@@ -11,7 +11,7 @@
 #   v* tag        gate (no pinned component behind its default branch), resolve,
 #                 build and install-test the ISO, then in parallel: sign it and
 #                 publish it to Backblaze B2 (https://download.crownos.org, which
-#                 keeps only the newest ISO), the SourceForge mirror and the GitHub
+#                 retains the previous x86 ISO), the SourceForge mirror and the GitHub
 #                 release (its body is scripts/notes.sh) through publish.yml, and promote the exact
 #                 repository it was built from, with its notes, to repo-<tag> and repo-stable;
 #                 then push the generated PKGBUILDs to Crown-OS/crownos-pkgbuilds
@@ -350,7 +350,7 @@ jobs:
         working-directory: crownos-pkgbuilds
         run: |
           find . -mindepth 1 -maxdepth 1 ! -name '.*' -exec rm -rf -- {} +
-          cp -r -- ../target/pkgbuilds/. .
+          cp -R -- ../target/pkgbuilds/. .
           git add --all
           if git diff --cached --quiet; then
             echo "The PKGBUILDs are already current."

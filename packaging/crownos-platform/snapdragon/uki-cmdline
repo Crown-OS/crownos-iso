@@ -1,0 +1,6 @@
+# The kernel parameters that these computers need. crownos-esp-kernel adds each
+# one that /etc/kernel/cmdline does not have. media.toml of crownos-snapdragon
+# has the same parameters for the live image: the firmware leaves on clocks and
+# power domains that no driver claims, and the display goes off without them.
+clk_ignore_unused
+pd_ignore_unused

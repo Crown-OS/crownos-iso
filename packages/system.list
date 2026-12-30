@@ -1,9 +1,9 @@
 # The base system that the live image runs and that the installer pacstraps
-# from the offline mirror, beside crownos-base.
+# from the offline mirror, beside crownos-base. The kernel is in
+# platforms/<id>/system.list.
 base
 efibootmgr
-linux
 linux-firmware
 mkinitcpio
-nvim
+neovim
 sudo

@@ -1,0 +1,2 @@
+# Only on the live image: the software Vulkan driver.
+vulkan-swrast

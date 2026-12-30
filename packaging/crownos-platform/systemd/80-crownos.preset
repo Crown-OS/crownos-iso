@@ -2,10 +2,10 @@
 # install. After an update, crownos-updated enables only the units of lines
 # that are new since the last update, so a unit that the user disabled stays
 # disabled. Add a line here for each new system daemon, not in the installer.
+# A unit of one platform goes in <platform>.preset: the package joins both into
+# one file, because crownos-installer and crownos-updated read one file.
 enable NetworkManager.service
 enable systemd-timesyncd.service
 enable power-profiles-daemon.service
-enable scx_loader.service
-enable dmemcg-booster-system.service
 enable snapper-cleanup.timer
 enable crownos-updated.service
