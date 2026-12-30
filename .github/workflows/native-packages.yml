@@ -6,4 +6,4 @@ permissions:
   contents: write
 jobs:
   packages:
-    uses: Crown-OS/crownos/.github/workflows/arch-extras.yml@7fa9b3f893288f39fc5d9aa145826cb6f357ed73
+    uses: Crown-OS/crownos/.github/workflows/arch-extras.yml@845385df613b3885ee947e2fac031aa315876437

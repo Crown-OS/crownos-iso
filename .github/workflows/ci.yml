@@ -37,3 +37,13 @@ jobs:
         run: for number in $(seq 0 7); do mknod -m 660 "/dev/loop$number" b 7 "$number" 2>/dev/null || true; done
       - name: Test the replaced roots
         run: tests/rollback-roots.sh
+
+  distribution:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Test release assembly, storage and download routing
+        run: node --test tests/distribution*.mjs

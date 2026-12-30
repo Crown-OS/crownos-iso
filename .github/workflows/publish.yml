@@ -63,7 +63,9 @@ jobs:
             echo "::error::run $RUN_ID did not build $TAG"
             exit 1
           }
-          [ "$(ls -- *.iso | wc -l)" -eq 1 ] || { echo "::error::run $RUN_ID has no single ISO"; exit 1; }
+          shopt -s nullglob
+          media=(*.iso)
+          [ "${#media[@]}" -eq 1 ] || { echo "::error::run $RUN_ID has no single ISO"; exit 1; }
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ inputs.run_id }}
@@ -92,16 +94,20 @@ jobs:
           for iso in out/*.iso; do scripts/sign.sh "$iso"; done
       - name: Upload to Backblaze B2
         env:
+          CROWNOS_B2_MAX_BYTES: ${{ vars.CROWNOS_B2_MAX_BYTES }}
           B2_KEY_ID: ${{ secrets.CROWNOS_B2_KEY_ID }}
           B2_APPLICATION_KEY: ${{ secrets.CROWNOS_B2_APPLICATION_KEY }}
         working-directory: out
         run: |
-          iso=$(ls -- *.iso)
+          media=(*.iso)
+          iso=${media[0]}
           sha256sum -- "$iso" > SHA256SUMS
           ../scripts/b2-publish.sh "$iso" "$iso.sig" "$iso.sha256" SHA256SUMS
-          echo "ISO=$iso" >> "$GITHUB_ENV"
-          echo "ISO_URL=https://download.crownos.org/$iso" >> "$GITHUB_ENV"
-          echo "MIRROR_URL=https://downloads.sourceforge.net/project/$SOURCEFORGE_PROJECT/$TAG/$iso" >> "$GITHUB_ENV"
+          {
+            echo "ISO=$iso"
+            echo "ISO_URL=https://download.crownos.org/$iso"
+            echo "MIRROR_URL=https://downloads.sourceforge.net/project/$SOURCEFORGE_PROJECT/$TAG/$iso"
+          } >> "$GITHUB_ENV"
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -148,7 +154,7 @@ jobs:
             curl --silent --show-error -X PUT -H 'Accept: application/json' \
               -d 'default=windows&default=mac&default=linux&default=bsd&default=solaris&default=others' \
               --data-urlencode "api_key=$API_KEY" "$project_url/files/$TAG/$ISO" || true
-            if curl --silent --show-error "$project_url/best_release.json" | grep -qF "/$TAG/$ISO"; then
+            if grep -qF "/$TAG/$ISO" <<<"$(curl --silent --show-error "$project_url/best_release.json")"; then
               exit 0
             fi
             sleep 30

@@ -2,7 +2,7 @@ import { describeBucketFile, fetchFromBucket } from "./bucket.js";
 
 const checksumsFile = "SHA256SUMS";
 const freshForMilliseconds = 60 * 1000;
-const checksumLine = /^([0-9a-f]{64})\s+\*?(\S+\.iso)$/m;
+const checksumLine = /^([0-9a-f]{64})\s+\*?(crownos-[0-9.]+-x86_64\.iso)$/m;
 
 let cached;
 

@@ -1,0 +1,135 @@
+name: Promote a qualified distribution
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        type: choice
+        required: true
+        options: [x86_64, arm64, snapdragon, mac-intel, apple-silicon]
+      source:
+        type: choice
+        required: true
+        options: [Crown-OS/crownos, Crown-OS/crownos-iso, Crown-OS/crownos-mac]
+      run_id:
+        type: string
+        required: true
+        description: Successful build with the distribution and package artifacts
+      bootstrap:
+        type: boolean
+        default: false
+        description: Create the first signed catalog in an empty inventory
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: crownos-b2-publish
+  queue: max
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: distribution
+    container: archlinux:latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      CROWNOS_PLATFORM: ${{ inputs.platform }}
+      SOURCE: ${{ inputs.source }}
+      RUN: ${{ inputs.run_id }}
+      GPGKEY: packages@crownos.org
+    steps:
+      - name: Toolchain
+        run: pacman -Syu --needed --noconfirm git github-cli jq libarchive nodejs python pacman-contrib openssh rsync
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate the upstream run
+        env:
+          GH_TOKEN: ${{ secrets.CROWNOS_SOURCES_TOKEN || github.token }}
+        run: |
+          [[ "$RUN" =~ ^[0-9]+$ ]]
+          [[ "$SOURCE" == Crown-OS/crownos || "$SOURCE" == Crown-OS/crownos-iso || "$SOURCE" == Crown-OS/crownos-mac ]]
+          [[ "$CROWNOS_PLATFORM" =~ ^(x86_64|arm64|snapdragon|mac-intel|apple-silicon)$ ]]
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          gh api "repos/$SOURCE/actions/runs/$RUN" | jq -e --arg source "$SOURCE" '
+            .conclusion == "success" and .head_repository.full_name == $source and
+            (.event == "push" or .event == "workflow_dispatch")'
+      - uses: actions/download-artifact@v4
+        with:
+          name: distribution-${{ inputs.platform }}
+          repository: ${{ inputs.source }}
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.CROWNOS_SOURCES_TOKEN || github.token }}
+          path: target/distribution
+      - name: Check every candidate byte against approved hardware results
+        run: |
+          release=target/distribution/release.json
+          jq -e --arg platform "$CROWNOS_PLATFORM" '.platform == $platform' "$release"
+          tag=$(jq -er '"v" + .version' "$release")
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          git rev-parse --verify "refs/tags/$tag^{commit}"
+          evidence="qualifications/$CROWNOS_PLATFORM/$tag.json"
+          node scripts/catalog.mjs candidate "$release" target/distribution target/candidate.json "$evidence" "$SOURCE:$RUN"
+          {
+            echo "REPORT=$evidence"
+            echo "TAG=$tag"
+            echo "STATUS=$(jq -er .status "$release")"
+          } >> "$GITHUB_ENV"
+      - if: inputs.platform != 'apple-silicon'
+        uses: actions/download-artifact@v4
+        with:
+          name: repo-${{ inputs.platform }}
+          repository: ${{ inputs.source }}
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.CROWNOS_SOURCES_TOKEN || github.token }}
+          path: target/repository
+      - name: Publish the immutable repository of the tested build
+        if: inputs.platform != 'apple-silicon'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNING_KEY: ${{ secrets.CROWNOS_SIGNING_KEY }}
+        run: |
+          [[ $(scripts/repository-digest.sh target/repository) == "$(jq -er .repository_sha256 "$REPORT")" ]]
+          mkdir target/signed
+          cp --reflink=auto target/repository/*.pkg.tar.zst target/signed/
+          git worktree add --detach "$RUNNER_TEMP/release" "$TAG"
+          export GNUPGHOME
+          GNUPGHOME=$(mktemp -d)
+          trap 'gpgconf --kill gpg-agent; rm -rf -- "$GNUPGHOME"' EXIT
+          printf '%s\n' "$SIGNING_KEY" | gpg --batch --import
+          "$RUNNER_TEMP/release/scripts/promote.sh" "$TAG" "$GITHUB_WORKSPACE/target/signed" --archive-only
+      - name: Sign artifacts and populate the public mirrors
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNING_KEY: ${{ secrets.CROWNOS_ISO_SIGNING_KEY }}
+          CROWNOS_SIGNING_PASSPHRASE: ${{ secrets.CROWNOS_ISO_SIGNING_PASSPHRASE }}
+          SOURCEFORGE_USER: ${{ vars.CROWNOS_SOURCEFORGE_USER }}
+          SSH_KEY: ${{ secrets.CROWNOS_SOURCEFORGE_SSH_KEY }}
+        run: scripts/distribution-mirrors.sh target/distribution
+      - name: Verify mirrors and B2 bytes, then switch the signed catalog
+        env:
+          B2_KEY_ID: ${{ secrets.CROWNOS_B2_KEY_ID }}
+          B2_APPLICATION_KEY: ${{ secrets.CROWNOS_B2_APPLICATION_KEY }}
+          CROWNOS_B2_MAX_BYTES: ${{ vars.CROWNOS_B2_MAX_BYTES }}
+          CROWNOS_CATALOG_PUBLIC_KEY: ${{ vars.CROWNOS_CATALOG_PUBLIC_KEY }}
+          CROWNOS_CATALOG_SEED: ${{ secrets.CROWNOS_CATALOG_SEED }}
+          CROWNOS_BOOTSTRAP: ${{ inputs.bootstrap }}
+        run: node scripts/distribution/publish.mjs target/distribution "$REPORT" "$SOURCE:$RUN" "$CROWNOS_PLATFORM"
+      - name: Advance this platform's stable update chain
+        if: inputs.platform != 'apple-silicon' && inputs.platform != 'x86_64' && env.STATUS == 'stable'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNING_KEY: ${{ secrets.CROWNOS_SIGNING_KEY }}
+        run: |
+          export GNUPGHOME
+          GNUPGHOME=$(mktemp -d)
+          trap 'gpgconf --kill gpg-agent; rm -rf -- "$GNUPGHOME"' EXIT
+          printf '%s\n' "$SIGNING_KEY" | gpg --batch --import
+          "$RUNNER_TEMP/release/scripts/promote.sh" "$TAG" "$GITHUB_WORKSPACE/target/signed"

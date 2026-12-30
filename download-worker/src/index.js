@@ -1,4 +1,6 @@
 import { describeBucketFile, fetchFromBucket } from "./bucket.js";
+import { catalogResponse } from "./catalog.js";
+import { filePattern, mediaPath } from "./paths.js";
 import { countDownload } from "./download-count.js";
 import { serveLargeFile } from "./large-file-delivery.js";
 import { latestRoute } from "./latest-routes.js";
@@ -30,7 +32,12 @@ export default {
     const url = new URL(request.url);
     const fileName = url.pathname.slice(1);
     if (!fileName) return Response.redirect(releasesPage, 302);
-    if (fileName.includes("/")) return new Response("Not found\n", { status: 404 });
+    if (fileName === "catalog.json" || fileName === "catalog.sig") {
+      return catalogResponse(request, env, fileName);
+    }
+    if (fileName === "catalog.current" || (!filePattern.test(fileName) && !mediaPath(fileName))) {
+      return new Response("Not found\n", { status: 404 });
+    }
     const latest = latestRoute(fileName);
     if (latest) return latest(env, url.origin);
 

@@ -21,11 +21,13 @@ repo_dir=${2:?usage: publish.sh testing REPO_DIR}
 [[ $channel == testing ]] || die "publish.sh only writes testing; scripts/promote.sh writes stable"
 require_publishing_env
 
-staged=$root/target/$channel
+staged=$root/target/$crownos_platform/$channel
 mkdir -p -- "$staged"
+check_repository_architecture "$repo_dir"
 sign_packages "$repo_dir"
 rebuild_database "$repo_dir"
 "$root/scripts/manifest.sh" published "$channel" "$repo_dir" >"$staged/manifest.toml"
+check_repository_manifest "$staged/manifest.toml"
 sign_file "$staged/manifest.toml"
 "$root/scripts/notes.sh" "$(toml json "$staged/manifest.toml" | jq -r .version)" >"$staged/notes.md"
 sign_file "$staged/notes.md"
