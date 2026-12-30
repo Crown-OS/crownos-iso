@@ -1,6 +1,5 @@
-# Only in the offline mirror that crownos-installer pacstraps from: the
-# repository keys and mirror lists and the base tools of an installed system.
-# build.sh adds the system packages of components.toml.
-archlinux-keyring
+# Only in the offline mirror that crownos-installer pacstraps from: the base
+# tools of an installed system. build.sh adds the system packages of
+# components.toml. The repository keys are in platforms/<id>/.
 nano
 zram-generator

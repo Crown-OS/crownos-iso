@@ -1,0 +1,3 @@
+# Only on the live image: the CPU microcode and the software Vulkan driver.
+intel-ucode
+vulkan-swrast

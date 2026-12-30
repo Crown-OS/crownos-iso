@@ -1,0 +1,9 @@
+[Trigger]
+Operation = Upgrade
+Type = Package
+Target = systemd
+
+[Action]
+Description = Updating systemd-boot on the EFI partition...
+When = PostTransaction
+Exec = /usr/bin/bootctl --esp-path=/efi --variables=no --graceful update

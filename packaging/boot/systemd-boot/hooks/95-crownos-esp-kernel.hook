@@ -1,0 +1,26 @@
+# linux-aarch64 has no usr/lib/modules/*/vmlinuz, so mkinitcpio's own hook does
+# not run on a kernel upgrade. crownos-esp-kernel builds the initramfs itself.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = linux-aarch64
+Target = mkinitcpio
+Target = systemd
+Target = systemd-ukify
+Target = btrfs-progs
+Target = crownos-platform-*
+Target = crownos-release
+
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Type = Path
+Target = usr/lib/initcpio/*
+Target = usr/lib/modules/*/extramodules/*
+
+[Action]
+Description = Building the unified kernel image on the EFI partition...
+When = PostTransaction
+Exec = /usr/bin/crownos-esp-kernel install

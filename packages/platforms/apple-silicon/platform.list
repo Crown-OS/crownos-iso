@@ -1,0 +1,5 @@
+# crownos-platform-apple-silicon depends on each of these. Aurora owns the
+# kernel, the firmware, the graphics drivers and the boot chain, so none of
+# them is here.
+scx-scheds
+scx-tools

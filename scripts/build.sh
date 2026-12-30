@@ -11,6 +11,9 @@
 #   --squashfs-level  the zstd level of the live image, 1 to 22 [default: 19]. A lower
 #                 level builds much faster and makes the ISO a little larger
 #
+# CROWNOS_PLATFORM is x86_64 (the default) or mac-intel. scripts/build-arm-image.sh
+# builds the ARM media.
+#
 # The live image installs every system and live package of the manifest and
 # the live names of packages/. The offline mirror the installer pacstraps from
 # holds the mirror names of packages/ plus the manifest's system and offline
@@ -55,12 +58,14 @@ if [[ ! $squashfs_level =~ ^[0-9]+$ ]] || ((squashfs_level < 1 || squashfs_level
     die "--squashfs-level must be 1 to 22, not $squashfs_level"
 fi
 [[ -x $icon_theme/install.sh ]] || die "no crownos-icon-theme checkout at $icon_theme"
+[[ $crownos_architecture == x86_64 ]] || die "the archiso profile is for x86_64, not $crownos_platform; see docs/platforms.md"
 ((EUID != 0)) || die "run as a normal user; only the mkarchiso step needs root and asks sudo for it"
 [[ -e $keyring ]] || die "packaging/crownos-keyring/crownos.gpg is missing: run scripts/export-key.sh packages@crownos.org (docs/publishing.md)"
 
 resolve_repository() {
     if [[ -z $repo_dir ]]; then
         repo_dir=$target/repo
+        [[ $crownos_platform == x86_64 ]] || repo_dir+=-$crownos_platform
         "$root/scripts/manifest.sh" resolve "$repo_dir" --icon-theme "$icon_theme"
     fi
     [[ -e $repo_dir/crownos.db ]] || die "$repo_dir is not a resolved repository"

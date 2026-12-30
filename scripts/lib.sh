@@ -19,11 +19,39 @@ require_tools() {
     ((${#missing[@]} == 0)) || die "missing tools: ${missing[*]} (see docs/publishing.md)"
 }
 
+readonly platforms=(x86_64 arm64 snapdragon apple-silicon mac-intel)
+
+platform_architecture() {
+    case $1 in
+        x86_64 | mac-intel) echo x86_64 ;;
+        arm64 | snapdragon | apple-silicon) echo aarch64 ;;
+        *) die "CROWNOS_PLATFORM is one of ${platforms[*]}, not '$1'" ;;
+    esac
+}
+
+# The platform that the scripts work for, and its native architecture.
+crownos_platform=${CROWNOS_PLATFORM:-x86_64}
+crownos_architecture=$(platform_architecture "$crownos_platform") || exit 1
+
 toml() { python3 -I "$root/scripts/toml.py" "$@"; }
 
 manifest_json() {
     [[ -n ${manifest_cache:-} ]] || manifest_cache=$(toml json "$root/components.toml")
     printf '%s\n' "$manifest_cache"
+}
+
+# The entries of components.toml that belong to $crownos_platform, as a JSON
+# array. `asset` and `sha256` are those of its architecture. An entry without a
+# release for that architecture has neither and gets `unpinned = true`.
+platform_packages() {
+    manifest_json | jq -c --arg platform "$crownos_platform" --arg architecture "$crownos_architecture" '
+        def fits_architecture: (.asset // "") | endswith("-\($architecture).pkg.tar.zst") or endswith("-any.pkg.tar.zst");
+        [.package[]
+         | select(.platforms == null or (.platforms | index($platform)))
+         | if has("source") or fits_architecture then .
+           elif has($architecture) then . + .[$architecture]
+           else del(.asset, .sha256) + {unpinned: true} end
+         | del(.aarch64)]'
 }
 
 # vX.Y.Z on a tag, else X.Y.Z.rN.gSHA: above the last tag, below the next.
@@ -93,6 +121,11 @@ default_channel() {
 package_name() {
     local asset=${1##*/}
     printf '%s\n' "${asset%-*-*-*}"
+}
+
+package_file_architecture() {
+    local stem=${1%.pkg.tar.zst}
+    printf '%s\n' "${stem##*-}"
 }
 
 package_field() {

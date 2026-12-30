@@ -12,6 +12,10 @@ build *args:
 build-local *args:
     scripts/build.sh --installer {{installer}} {{args}}
 
+# List the packages that have no release for the architecture of a platform
+unpinned platform:
+    CROWNOS_PLATFORM={{platform}} scripts/manifest.sh unpinned
+
 # Download and build every package of components.toml into target/repo
 resolve:
     scripts/manifest.sh resolve target/repo
@@ -62,8 +66,8 @@ reset-vm:
 # Lint the scripts, PKGBUILDs and post-update scripts, and validate components.toml and the
 # distro defaults against the crownos-config schema
 check:
-    for script in scripts/*.sh tests/*.sh packaging/*/PKGBUILD packaging/boot/bin/*; do bash -n "$script" || exit 1; done
-    shellcheck -x scripts/*.sh tests/*.sh packaging/*/PKGBUILD packaging/boot/bin/* packaging/crownos-base/session/crownos-desktop packaging/crownos-base/session/refresh-shipped-dotfiles
+    for script in scripts/*.sh tests/*.sh packaging/*/PKGBUILD packaging/boot/bin/* packaging/boot/*/bin/*; do bash -n "$script" || exit 1; done
+    shellcheck -x scripts/*.sh tests/*.sh packaging/*/PKGBUILD packaging/boot/bin/* packaging/boot/*/bin/* packaging/crownos-base/session/crownos-desktop packaging/crownos-base/session/refresh-shipped-dotfiles
     scripts/verify-user-units.sh
     cargo run -q --locked --manifest-path "${CROWNOS_SIBLINGS:-..}/crownos-config/Cargo.toml" -p xtask -- check-defaults defaults
     cargo run -q --locked --manifest-path "${CROWNOS_SIBLINGS:-..}/crownos-config/Cargo.toml" -p xtask -- check-defaults defaults/live
@@ -71,6 +75,7 @@ check:
     python3 -I scripts/toml.py json components.toml | python3 -I scripts/toml.py write | diff - components.toml
     scripts/manifest.sh names all >/dev/null
     scripts/packages.sh check
+    python3 -m unittest discover -s tests -p 'test_*.py'
     test "$(vercmp 0.1.11.r7.gf66daf5 0.1.11)" = 1
     test "$(vercmp 0.1.11.r7.gf66daf5 0.1.12)" = -1
     test "$(vercmp 0.1.11.r10.g0000000 0.1.11.r7.gf66daf5)" = 1

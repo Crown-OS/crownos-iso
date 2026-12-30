@@ -1,0 +1,8 @@
+# Keep the board firmware on the installed system and in the offline mirror.
+alsa-ucm-conf
+dtc
+linux-firmware-atheros
+linux-firmware-qcom
+mesa
+systemd-ukify
+vulkan-freedreno

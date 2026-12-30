@@ -1,0 +1,8 @@
+# crownos-platform-arm64 depends on each of these: the graphics drivers and the
+# tool that builds the unified kernel image.
+mesa
+systemd-ukify
+vulkan-nouveau
+vulkan-radeon
+vulkan-swrast
+vulkan-virtio

@@ -1,9 +1,10 @@
 # The desktop on the live image and on every installed system: crownos-base
-# depends on each of these, so a system update also installs a new one.
+# depends on each of these, so a system update also installs a new one. A
+# name is here only when each platform's repositories have it. Drivers, boot
+# tools and packages of one platform are in platforms/<id>/platform.list.
 7zip
 at-spi2-core
 bat
-bitwarden
 bluez
 btop
 btrfs-progs
@@ -28,7 +29,6 @@ jq
 kitty
 lazygit
 libxkbcommon
-mesa
 networkmanager
 noto-fonts-emoji
 ntfs-3g
@@ -39,23 +39,16 @@ polkit
 poppler
 power-profiles-daemon
 rbw
-refind
 ripgrep
-scx-scheds
-scx-tools
 snap-pac
 snapper
 starship
-steam-devices
 trash-cli
 ttf-firacode-nerd
 ttf-jetbrains-mono-nerd
 ttf-nerd-fonts-symbols
 udisks2
 vulkan-icd-loader
-vulkan-intel
-vulkan-nouveau
-vulkan-radeon
 wayland
 wireplumber
 wtype

@@ -1,0 +1,93 @@
+# shellcheck shell=bash disable=SC2034,SC2154
+# The part of CrownOS that is different on each platform: its identity, the
+# system units that are on, the drivers and boot tools it depends on, and the
+# files that keep its boot loader current. crownos-base holds the rest and
+# depends on the virtual package crownos-platform, which each of these provides.
+#
+# CROWNOS_PLATFORM selects the platform, and CROWNOS_VERSION is the version.
+# scripts/manifest.sh passes both. On a host of the other architecture, also
+# set CARCH: the package holds only scripts and configuration.
+#
+#   x86_64, mac-intel   rEFInd (packaging/boot/refind), games and Windows apps
+#   arm64, snapdragon   systemd-boot and a unified kernel image
+#                       (packaging/boot/systemd-boot)
+#   apple-silicon       no boot files: Aurora owns the kernel and the boot chain
+
+_platform=${CROWNOS_PLATFORM:?}
+pkgname=crownos-platform-$_platform
+pkgver=${CROWNOS_VERSION:?}
+pkgrel=1
+pkgdesc="CrownOS system files for the $_platform platform"
+case $_platform in
+    x86_64 | mac-intel) arch=(x86_64) _boot_loader=refind ;;
+    arm64 | snapdragon) arch=(aarch64) _boot_loader=systemd-boot ;;
+    apple-silicon) arch=(aarch64) _boot_loader= ;;
+    *) echo "unknown platform: $_platform" >&2; exit 1 ;;
+esac
+url='https://github.com/Crown-OS/crownos-iso'
+license=(MIT)
+options=(!debug !strip)
+provides=(crownos-platform)
+conflicts=(crownos-platform)
+mapfile -t depends < <(grep -Ev '^[[:space:]]*(#|$)' "$startdir/../../packages/platforms/$_platform/platform.list")
+
+_boot=$startdir/../boot
+case $_boot_loader in
+    refind) backup=(etc/snapper/configs/root) ;;
+    systemd-boot) backup=(etc/snapper/configs/root etc/mkinitcpio.conf.d/crownos.conf) ;;
+esac
+if [[ $_platform == snapdragon ]]; then backup+=(etc/mkinitcpio.conf.d/crownos-snapdragon.conf); fi
+
+package() {
+    install -d "$pkgdir/usr/lib/crownos" "$pkgdir/usr/lib/systemd/system-preset"
+    printf '%s\n' "$_platform" >"$pkgdir/usr/lib/crownos/platform"
+    cat "$startdir/systemd/80-crownos.preset" "$startdir/systemd/$_platform.preset" \
+        >"$pkgdir/usr/lib/systemd/system-preset/80-crownos.preset"
+    if [[ -n $_boot_loader ]]; then
+        _package_recovery
+        _package_boot_loader
+    fi
+    if [[ ${arch[0]} == x86_64 ]]; then
+        _package_gaming
+        _package_windows_apps
+    fi
+    if [[ $_platform == snapdragon ]]; then
+        install -Dm644 -t "$pkgdir/usr/lib/crownos" "$startdir"/snapdragon/uki-{cmdline,devicetrees}
+        install -Dm644 "$startdir/snapdragon/mkinitcpio.conf" "$pkgdir/etc/mkinitcpio.conf.d/crownos-snapdragon.conf"
+    fi
+}
+
+# The rollback to a snapper snapshot is the same with each boot loader.
+_package_recovery() {
+    install -Dm644 -t "$pkgdir/usr/lib/initcpio/install" "$_boot"/initcpio/install/*
+    install -Dm644 -t "$pkgdir/usr/lib/initcpio/hooks" "$_boot"/initcpio/hooks/*
+    install -Dm755 -t "$pkgdir/usr/bin" "$_boot"/bin/*
+    install -Dm644 -t "$pkgdir/usr/lib/systemd/system" "$_boot"/systemd/*
+    install -Dm644 -t "$pkgdir/etc/snapper/configs" "$_boot/snapper/root"
+}
+
+# Both boot loaders ship /usr/bin/crownos-esp-kernel with the commands keep,
+# install and restore, so the callers do not need to know the boot loader.
+_package_boot_loader() {
+    install -Dm755 -t "$pkgdir/usr/bin" "$_boot/$_boot_loader"/bin/*
+    install -Dm644 -t "$pkgdir/usr/share/libalpm/hooks" "$_boot/$_boot_loader"/hooks/*
+    if [[ $_boot_loader == systemd-boot ]]; then
+        install -Dm644 "$_boot/systemd-boot/mkinitcpio.conf" "$pkgdir/etc/mkinitcpio.conf.d/crownos.conf"
+    fi
+}
+
+# Steam, Proton and Wine run x86 programs. The kernel of Arch Linux ARM also
+# has no ntsync module and no split lock mitigation.
+_package_gaming() {
+    install -Dm755 -t "$pkgdir/usr/bin" "$startdir/x86/gaming/crownos-gaming"
+    install -Dm644 -t "$pkgdir/usr/share/polkit-1/actions" "$startdir/x86/gaming/org.crownos.gaming.policy"
+    install -Dm644 -t "$pkgdir/usr/lib/systemd/system" "$startdir/x86/gaming/crownos-gaming.service"
+    install -Dm644 -t "$pkgdir/usr/lib/modules-load.d" "$startdir/x86/gaming/ntsync.conf"
+    install -Dm644 -t "$pkgdir/usr/lib/sysctl.d" "$startdir/x86/gaming/90-crownos-gaming.conf"
+}
+
+_package_windows_apps() {
+    install -Dm755 -t "$pkgdir/usr/bin" "$startdir/x86/windows-apps/crownos-windows-apps"
+    install -Dm644 -t "$pkgdir/usr/share/polkit-1/actions" "$startdir/x86/windows-apps/org.crownos.windows-apps.policy"
+    install -Dm644 -t "$pkgdir/usr/lib/systemd/system" "$startdir/x86/windows-apps/crownos-windows-apps.service"
+}

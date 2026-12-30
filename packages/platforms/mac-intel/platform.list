@@ -1,0 +1,11 @@
+# crownos-platform-mac-intel depends on each of these: the graphics drivers, the
+# boot manager and the packages that only the x86_64 repositories have.
+bitwarden
+mesa
+refind
+scx-scheds
+scx-tools
+steam-devices
+vulkan-intel
+vulkan-nouveau
+vulkan-radeon
