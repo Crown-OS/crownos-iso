@@ -13,3 +13,4 @@
 /profile/airootfs/usr/share/crownos/manifest.toml
 /profile/airootfs/usr/share/crownos/install-base.packages
 /download-worker/.wrangler/
+/repo-worker/.wrangler/

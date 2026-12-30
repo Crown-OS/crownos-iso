@@ -147,9 +147,10 @@ node scripts/catalog.mjs candidate build/release.json build candidate.json \
   failure stops publication before any B2 write.
 - Deploy the worker from `download-worker/` using the existing read-only
   bucket key. Deploy the worker from `repo-worker/` on the proxied
-  `repo.crownos.org` DNS record. Remove the previous wildcard redirect
-  rules after deployment. Those rules can match the new paths before the
-  repository worker runs. Check the old and new URLs before release.
+  `repo.crownos.org` DNS record for legacy clients. Use the same commit
+  for both workers. New clients use `https://download.crownos.org/repo/`
+  followed by the platform and channel. Check that a platform manifest
+  and its packages both redirect to the same GitHub tag before release.
 
 ## Promote and recover
 

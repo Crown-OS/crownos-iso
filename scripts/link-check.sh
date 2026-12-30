@@ -35,7 +35,7 @@ source "$root/scripts/lib.sh"
 
 case $crownos_platform in
     x86_64) default_repository_url=https://repo.crownos.org ;;
-    *) default_repository_url=https://repo.crownos.org/$crownos_platform ;;
+    *) default_repository_url=https://download.crownos.org/repo/$crownos_platform ;;
 esac
 readonly repository_url=${CROWNOS_REPOSITORY_URL:-$default_repository_url}
 readonly output=${CROWNOS_LINK_CHECK_OUTPUT:-$root/target/link-check}

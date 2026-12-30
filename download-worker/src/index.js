@@ -1,3 +1,4 @@
+import { repositoryAsset } from "../../repo-worker/src/index.js";
 import { describeBucketFile, fetchFromBucket } from "./bucket.js";
 import { catalogResponse } from "./catalog.js";
 import { filePattern, mediaPath } from "./paths.js";
@@ -30,6 +31,10 @@ export default {
       return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
     }
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/repo/")) {
+      const asset = repositoryAsset(url.pathname.slice("/repo".length));
+      return asset ? Response.redirect(asset, 302) : new Response(null, { status: 404 });
+    }
     const fileName = url.pathname.slice(1);
     if (!fileName) return Response.redirect(releasesPage, 302);
     if (fileName === "catalog.json" || fileName === "catalog.sig") {

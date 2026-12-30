@@ -36,6 +36,36 @@ test("legacy and platform-qualified repository paths choose only matching releas
   }
 });
 
+test("the download domain routes platform files without using legacy host redirects", async () => {
+  for (const platform of ["arm64", "snapdragon", "mac-intel", "apple-silicon", "x86_64"]) {
+    const x86 = platform === "x86_64";
+    const tag = x86 ? "repo-stable" : `repo-${platform}-stable`;
+    const arch = x86 || platform === "mac-intel" ? "x86_64" : "aarch64";
+    for (const file of ["manifest.toml", "manifest.toml.sig", "notes.md", `${arch}/crownos.db`]) {
+      const path = `repo/${platform}/stable/${file}`;
+      const response = await request(path, {method: "HEAD"});
+      assert.equal(response.status, 302);
+      assert.equal(response.headers.get("Location"),
+        `https://github.com/Crown-OS/crownos-iso/releases/download/${tag}/${file.split("/").at(-1)}`);
+    }
+  }
+  assert.equal((await request("repo/arm64/stable/x86_64/crownos.db")).status, 404);
+  assert.equal((await request("repo/fake/stable/manifest.toml")).status, 404);
+  assert.equal((await request("repo/arm64/stable/manifest.toml", {method: "POST"})).status, 405);
+});
+
+test("absent catalogs are unpublished and storage failures remain unavailable", async t => {
+  let status = 404;
+  mockBucket(t, () => new Response(null, {status}));
+  for (const name of ["catalog.json", "catalog.sig"]) {
+    const response = await request(name);
+    assert.equal(response.status, 404);
+    assert.equal(response.headers.get("Access-Control-Allow-Origin"), "*");
+  }
+  status = 502;
+  assert.equal((await request("catalog.json")).status, 503);
+});
+
 test("the two catalog endpoints share the exact signed bytes and expose no private pointer", async t => {
   const envelope = {catalog: '{"schema_version":1}\n', signature: "ab".repeat(64)};
   mockBucket(t, path => {

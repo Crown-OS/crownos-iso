@@ -12,6 +12,7 @@ export async function catalogResponse(request, env, name) {
   const envelope = await fetchFromBucket(env, "catalog.current");
   if (!envelope.ok) {
     await envelope.body?.cancel();
+    if (envelope.status === 404) return new Response(null, { status: 404, headers });
     return unavailable();
   }
   const result = await envelope.json().catch(() => null);

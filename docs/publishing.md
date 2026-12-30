@@ -376,8 +376,11 @@ pointer here while `packaging/crownos-keyring/crownos.gpg` is missing.
 
 1. **Cloudflare repository worker.** Keep a proxied `repo.crownos.org`
    DNS record. Deploy the route from `repo-worker/` with `wrangler deploy`.
-   Disable the old wildcard redirects after deployment. For a platform
-   `<platform>`, the worker redirects the manifest, signatures, release
+   Keep existing x86 redirects for older installations. Deploy the download
+   worker from the same commit. New systems use
+   `https://download.crownos.org/repo/<platform>/<channel>/` because old
+   wildcard rules on the legacy host run before its worker and can select
+   the wrong GitHub tag. The download worker routes the manifest, signatures, release
    notes and packages to the release `repo-<platform>-<channel>`. The
    legacy and explicit x86 URLs both select `repo-<channel>`. A request
    for a different architecture fails before redirection.
